@@ -93,7 +93,7 @@ export default function Cover({
     >
       <div
         className="book relative overflow-hidden"
-        style={showImage ? fit : { width: "100%", height: "100%" }}
+        style={showImage ? { ...fit, background: ratio === null ? spineColor(title) : undefined } : { width: "100%", height: "100%" }}
       >
         {showImage ? (
           img

@@ -98,7 +98,7 @@ export default function Shelves({
           <Empty shelf={shelf} total={items.length} />
         ) : view === "grid" ? (
           <div className="mt-8">
-            <ShelfGrid items={shown} linkTo={(i) => `/book/${i.id}`} />
+            <ShelfGrid key={shelf} items={shown} linkTo={(i) => `/book/${i.id}`} />
           </div>
         ) : (
           <ul className="mt-2 divide-y divide-line">

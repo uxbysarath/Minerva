@@ -133,7 +133,11 @@ export default function AddSearch() {
         })}
       </ul>
 
-      {loading && <ShelfLoader label="Searching the shelves" />}
+      {loading && (
+        <div className="mt-8 max-w-3xl">
+          <ShelfLoader label="Searching the shelves" />
+        </div>
+      )}
       {results && results.length === 0 && !loading && (
         <p className="mt-8 text-base text-muted">No books found. Try a different spelling.</p>
       )}

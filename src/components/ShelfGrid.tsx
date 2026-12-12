@@ -15,6 +15,7 @@ export default function ShelfGrid({
   eager?: number;
 }) {
   return (
+    <div className="bookcase">
     <ul className="-mx-3 grid grid-cols-2 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
       {items.map((i, idx) => {
         const body = (
@@ -28,7 +29,7 @@ export default function ShelfGrid({
           </>
         );
         return (
-          <li key={i.id} className="px-3">
+          <li key={i.id} className="shelf-item px-3" style={{ animationDelay: `${Math.min(idx, 12) * 70}ms` }}>
             {linkTo ? (
               <Link href={linkTo(i)} className="group block">
                 {body}
@@ -40,5 +41,6 @@ export default function ShelfGrid({
         );
       })}
     </ul>
+    </div>
   );
 }
