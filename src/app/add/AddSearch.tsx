@@ -68,7 +68,7 @@ export default function AddSearch() {
           const done = added[key(b)];
           return (
             <li key={key(b)} className="flex gap-4 py-4">
-              <Cover url={b.cover_url} title={b.title} className="w-16 shrink-0" />
+              <Cover url={b.cover_url} title={b.title} small className="w-16 shrink-0" />
               <div className="flex min-w-0 flex-1 flex-col">
                 <h2 className="font-serif text-lg leading-snug">{b.title}</h2>
                 <p className="truncate text-sm text-muted">

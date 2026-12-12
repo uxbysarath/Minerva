@@ -83,7 +83,7 @@ export default async function PublicProfile({ params }: Props) {
             <ul className="divide-y divide-line">
               {read.map((i) => (
                 <li key={i.id} className="flex gap-4 py-4">
-                  <Cover url={i.book.cover_url} title={i.book.title} className="w-14 shrink-0 sm:w-16" />
+                  <Cover url={i.book.cover_url} title={i.book.title} small className="w-14 shrink-0 sm:w-16" />
                   <div className="min-w-0">
                     <p className="font-serif text-lg leading-snug">{i.book.title}</p>
                     <p className="text-sm text-muted">{i.book.authors.join(", ")}</p>

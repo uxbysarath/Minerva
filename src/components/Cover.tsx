@@ -2,18 +2,31 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 
+/** Saved covers are often the medium/thumbnail size; ask the source for the sharper one. */
+function hires(url: string) {
+  if (url.includes("covers.openlibrary.org")) return url.replace(/-M\.jpg/, "-L.jpg");
+  if (url.includes("books.google")) {
+    return url.replace(/zoom=\d/, "zoom=2").replace(/&edge=curl/, "");
+  }
+  return url;
+}
+
 export default function Cover({
   url,
   title,
   className = "",
   priority = false,
+  small = false,
 }: {
   url: string | null;
   title: string;
   className?: string;
   priority?: boolean;
+  /** Tiny thumbnails (list rows) keep the lighter image. */
+  small?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const src = url && !small ? hires(url) : url;
   return (
     <div
       className={`relative aspect-[2/3] overflow-hidden rounded-md bg-card shadow-[0_1px_2px_rgba(31,42,68,0.12)] ${className}`}
@@ -23,7 +36,7 @@ export default function Cover({
       </div>
       {url && !failed && (
         <img
-          src={url}
+          src={src ?? undefined}
           alt={title}
           loading={priority ? "eager" : "lazy"}
           decoding="async"

@@ -124,7 +124,7 @@ export default function Shelves({
             {shown.map((i) => (
               <li key={i.id} className="flex items-center gap-4 py-4">
                 <Link href={`/book/${i.id}`} className="shrink-0">
-                  <Cover url={i.book.cover_url} title={i.book.title} className="w-12" />
+                  <Cover url={i.book.cover_url} title={i.book.title} small className="w-12" />
                 </Link>
                 <Link href={`/book/${i.id}`} className="min-w-0 flex-1">
                   <p className="truncate font-serif text-base">{i.book.title}</p>
