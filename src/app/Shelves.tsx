@@ -18,12 +18,10 @@ const NEXT: Record<Status, { to: Status; label: string }> = {
 /** All items are loaded once; switching shelf/view is pure client state, so it is instant. */
 export default function Shelves({
   items,
-  showSuggest,
   initialShelf,
   initialView,
 }: {
   items: ShelfItem[];
-  showSuggest: boolean;
   initialShelf: Status;
   initialView: "grid" | "list";
 }) {
@@ -96,14 +94,6 @@ export default function Shelves({
         </div>
 
 
-        {showSuggest && (
-          <div className="mt-4 flex justify-end">
-            <Link href="/suggest" className="btn-outline !py-1.5">
-              ✦ Suggest books
-            </Link>
-          </div>
-        )}
-
         {shown.length === 0 ? (
           <Empty shelf={shelf} total={items.length} />
         ) : view === "grid" ? (
@@ -125,7 +115,7 @@ export default function Shelves({
                   </div>
                 </Link>
                 <form action={moveShelf.bind(null, i.id, NEXT[shelf].to)}>
-                  <button className="btn-outline !px-3 !py-1.5 text-xs">{NEXT[shelf].label}</button>
+                  <button className="btn-outline !min-h-11 !px-4 !py-2 !text-sm">{NEXT[shelf].label}</button>
                 </form>
               </li>
             ))}

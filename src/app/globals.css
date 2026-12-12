@@ -24,6 +24,29 @@
   }
 }
 
+:focus-visible {
+  outline: 3px solid #1f2a44;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+header :focus-visible {
+  outline-color: #fff;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(100deg, #ece6d8 30%, #f8f4ea 50%, #ece6d8 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
 html {
   background: var(--color-paper);
 }
@@ -79,6 +102,18 @@ body {
   .book, .book-open { transition: none; animation: none; }
   .group:hover .book { transform: none; }
 }
+/* Loading scene: spines slide in along the ledge, one after another. */
+@keyframes shelf-slide {
+  0% { transform: translateX(-36px); opacity: 0; }
+  25%, 75% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(34px); opacity: 0; }
+}
+.book-slide {
+  animation: shelf-slide 2.2s cubic-bezier(0.3, 0.7, 0.3, 1) infinite both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-slide { animation: none; }
+}
 /* The ledge books stand on. */
 .ledge {
   margin: -1px -0.75rem 0;
@@ -90,13 +125,13 @@ body {
 
 @layer components {
   .btn {
-    @apply cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50;
+    @apply cursor-pointer inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-base font-semibold text-paper transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50;
   }
   .btn-quiet {
-    @apply cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition hover:bg-card hover:text-ink;
+    @apply cursor-pointer inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-base text-muted transition hover:bg-card hover:text-ink;
   }
   .btn-outline {
-    @apply cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition hover:bg-card active:scale-[0.98] disabled:opacity-50;
+    @apply cursor-pointer inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-ink/20 px-6 py-3 text-base font-semibold text-ink transition hover:bg-card active:scale-[0.98] disabled:opacity-50;
   }
   .field {
     @apply w-full rounded-xl border border-line bg-white/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-ink/40 focus:bg-white;

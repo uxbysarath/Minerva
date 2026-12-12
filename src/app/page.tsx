@@ -31,7 +31,7 @@ export default async function Home({
     <>
       <Header signedIn username={profile.username} />
       <main className="mx-auto max-w-6xl px-5 pb-24">
-        <Shelves showSuggest={items.length > 0 && counts.read > 0} items={items} initialShelf={shelf} initialView={view} />
+        <Shelves items={items} initialShelf={shelf} initialView={view} />
       </main>
     </>
   );

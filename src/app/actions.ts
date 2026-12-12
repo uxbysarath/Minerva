@@ -116,10 +116,11 @@ export async function addBook(book: BookData, status: Status = "want") {
     page_count: book.page_count ?? null,
     published_year: book.published_year ?? null,
   };
+  const id = itemId(user.uid, snapshot);
   try {
     // create() fails if the book is already on the shelf, which is fine.
     await db()
-      .doc(`shelfItems/${itemId(user.uid, snapshot)}`)
+      .doc(`shelfItems/${id}`)
       .create({
         user_id: user.uid,
         book: snapshot,
@@ -134,7 +135,7 @@ export async function addBook(book: BookData, status: Status = "want") {
     if ((e as { code?: number }).code !== 6) return { ok: false as const, error: "Could not save book" };
   }
   revalidatePath("/");
-  return { ok: true as const };
+  return { ok: true as const, id };
 }
 
 export async function moveShelf(id: string, status: Status) {

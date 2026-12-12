@@ -2,9 +2,9 @@ import type { Status } from "@/lib/types";
 
 /** One recognisable picture per shelf, so nobody has to read to know where a book is. */
 export const STATUS_COLOR: Record<Status, string> = {
-  want: "#3b6ea5", // bookmark: blue
-  reading: "#e8a33d", // open book: amber
-  read: "#2f8f5b", // check: green
+  want: "#2f5f99", // bookmark: blue
+  reading: "#b26a00", // open book: amber (dark enough to read on paper)
+  read: "#22794a", // check: green
 };
 
 export default function StatusIcon({

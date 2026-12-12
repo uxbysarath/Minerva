@@ -1,7 +1,6 @@
 import { requireProfile } from "@/lib/auth";
-import { db } from "@/lib/firebase/admin";
 import Header from "@/components/Header";
-import { saveApiKey, signOut, updateSettings } from "@/app/actions";
+import { signOut, updateSettings } from "@/app/actions";
 import ImportForm from "./ImportForm";
 
 export const metadata = { title: "Settings" };
@@ -21,10 +20,8 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ msg?: string }>;
 }) {
-  const { user, profile } = await requireProfile();
+  const { profile } = await requireProfile();
   const { msg } = await searchParams;
-  const secret = await db().doc(`userSecrets/${user.uid}`).get();
-  const hasKey = !!secret.data()?.anthropic_api_key;
 
   return (
     <>
@@ -90,32 +87,6 @@ export default async function SettingsPage({
             Books already on your shelves are skipped.
           </p>
           <ImportForm />
-        </section>
-
-        <section>
-          <h2 className="font-serif text-xl">Suggestions</h2>
-          <p className="mt-1 text-sm text-muted">
-            Suggestions use Claude and are limited to 5 a day. Add your own Anthropic API key to remove the limit.
-            It stays on the server and is never shown again.
-          </p>
-          <form action={saveApiKey} className="mt-4 flex gap-2">
-            <input
-              name="api_key"
-              type="password"
-              autoComplete="off"
-              placeholder={hasKey ? "Key saved. Paste a new one to replace it" : "sk-ant-…"}
-              className="field"
-            />
-            <button className="btn shrink-0">{hasKey ? "Update" : "Save"}</button>
-          </form>
-          {hasKey && (
-            <form action={saveApiKey} className="mt-2">
-              <input type="hidden" name="api_key" value="" />
-              <button className="text-sm text-muted underline underline-offset-2 hover:text-red-700">
-                Remove my key
-              </button>
-            </form>
-          )}
         </section>
 
         <section className="border-t border-line pt-6">

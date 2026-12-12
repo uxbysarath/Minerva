@@ -5,9 +5,9 @@ import { useState } from "react";
 /** Saved covers are often the medium/thumbnail size; ask the source for the sharper one. */
 function hires(url: string) {
   if (url.includes("covers.openlibrary.org")) return url.replace(/-M\.jpg/, "-L.jpg");
-  if (url.includes("books.google")) {
-    return url.replace(/zoom=\d/, "zoom=2").replace(/&edge=curl/, "");
-  }
+  // Google serves an "image not available" picture for larger zooms it doesn't have,
+  // so keep the size it gave us and only drop the page-curl effect.
+  if (url.includes("books.google")) return url.replace(/&edge=curl/, "");
   return url;
 }
 
@@ -55,7 +55,9 @@ export default function Cover({
       decoding="async"
       onLoad={(e) => {
         const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-        if (w && h) setRatio(w / h);
+        // Tiny or absurdly-shaped images are broken covers: show the book spine instead.
+        if (!w || !h || w < 60 || h < 80 || w / h > 1.7 || w / h < 0.3) setFailed(true);
+        else setRatio(w / h);
       }}
       onError={() => setFailed(true)}
       className={natural ? "block h-auto w-full" : "block h-full w-full"}
