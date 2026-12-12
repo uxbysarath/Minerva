@@ -12,6 +12,18 @@
   --font-serif: var(--font-lora), ui-serif, Georgia, serif;
 }
 
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
 html {
   background: var(--color-paper);
 }
@@ -29,6 +41,8 @@ body {
 
 /* A real-book look: spine hinge, gloss, page edge and a grounded shadow. */
 .book {
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s;
   border-radius: 2px 5px 5px 2px;
   box-shadow:
     0 1px 1px rgba(31, 42, 68, 0.18),
@@ -45,9 +59,29 @@ body {
     linear-gradient(135deg, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 45%),
     linear-gradient(270deg, rgba(0,0,0,.14) 0, rgba(0,0,0,0) 3%);
 }
+/* Hovering a book swings its cover open slightly, like pulling it off the shelf. */
+.group:hover .book {
+  transform: rotateY(-16deg) translateY(-4px);
+  box-shadow:
+    0 1px 1px rgba(31, 42, 68, 0.18),
+    8px 14px 18px -4px rgba(31, 42, 68, 0.4);
+}
+/* Entrance on the book page: the cover opens toward you. */
+@keyframes book-open {
+  from { transform: perspective(900px) rotateY(-55deg); opacity: 0.2; }
+  to { transform: perspective(900px) rotateY(0); opacity: 1; }
+}
+.book-open {
+  transform-origin: left center;
+  animation: book-open 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book, .book-open { transition: none; animation: none; }
+  .group:hover .book { transform: none; }
+}
 /* The ledge books stand on. */
 .ledge {
-  margin: -1px -0.5rem 0;
+  margin: -1px -0.75rem 0;
   height: 0.6rem;
   border-radius: 2px;
   background: linear-gradient(180deg, #d8cdb6 0%, #e9e1cf 55%, #cfc3a9 100%);

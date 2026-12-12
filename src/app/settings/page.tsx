@@ -29,7 +29,7 @@ export default async function SettingsPage({
   return (
     <>
       <Header signedIn username={profile.username} />
-      <main className="mx-auto max-w-xl space-y-12 px-5 pb-24 pt-2">
+      <main className="mx-auto max-w-6xl space-y-12 px-5 pb-24 pt-6 [&>*]:max-w-xl">
         <h1 className="font-serif text-3xl">Settings</h1>
         {msg && MESSAGES[msg] && (
           <p className="rounded-xl bg-card px-4 py-2.5 text-sm" role="status">

@@ -9,8 +9,9 @@ export default async function AddPage() {
   return (
     <>
       <Header signedIn username={profile.username} />
-      <main className="mx-auto max-w-2xl px-5 pb-16 pt-4">
-        <h1 className="font-serif text-3xl">Add a book</h1>
+      <main className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:pt-14">
+        <h1 className="font-serif text-3xl sm:text-5xl">What did you read?</h1>
+        <p className="mt-2 text-muted">Search any book and put it on a shelf in one tap.</p>
         <AddSearch />
       </main>
     </>

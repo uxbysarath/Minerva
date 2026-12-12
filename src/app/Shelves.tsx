@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Cover from "@/components/Cover";
+import ShelfGrid from "@/components/ShelfGrid";
 import Stars from "@/components/Stars";
 import { moveShelf } from "@/app/actions";
 import { STATUSES, STATUS_LABEL, type ShelfItem, type Status } from "@/lib/types";
@@ -61,7 +62,7 @@ export default function Shelves({
                 type="button"
                 onClick={() => setShelf(s)}
                 aria-current={s === shelf ? "page" : undefined}
-                className={`-mb-px whitespace-nowrap border-b-2 pb-3 pt-2 text-sm transition ${
+                className={`-mb-px whitespace-nowrap border-b-2 pb-3.5 pt-4 text-base transition ${
                   s === shelf
                     ? "border-accent font-medium text-ink"
                     : "border-transparent text-muted hover:text-ink"
@@ -101,25 +102,9 @@ export default function Shelves({
         {shown.length === 0 ? (
           <Empty shelf={shelf} total={items.length} />
         ) : view === "grid" ? (
-          <ul className="mt-6 grid grid-cols-3 gap-x-5 gap-y-9 sm:grid-cols-4 md:grid-cols-5">
-            {shown.map((i, idx) => (
-              <li key={i.id}>
-                <Link href={`/book/${i.id}`} className="group block">
-                  <Cover
-                    url={i.book.cover_url}
-                    title={i.book.title}
-                    priority={idx < 6}
-                    className="transition duration-200 group-hover:-translate-y-1.5 group-hover:[&>.book]:shadow-[0_1px_1px_rgba(31,42,68,.18),5px_12px_16px_-4px_rgba(31,42,68,.38)]"
-                  />
-                  <div className="ledge" />
-                  <p className="mt-3 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
-                  <div className="mt-1">
-                    <Stars value={i.rating} size={12} />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-8">
+            <ShelfGrid items={shown} linkTo={(i) => `/book/${i.id}`} />
+          </div>
         ) : (
           <ul className="mt-2 divide-y divide-line">
             {shown.map((i) => (

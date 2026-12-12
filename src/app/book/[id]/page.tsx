@@ -28,13 +28,13 @@ export default async function BookPage({
   return (
     <>
       <Header signedIn username={profile.username} />
-      <main className="mx-auto max-w-2xl px-5 pb-20">
+      <main className="mx-auto max-w-6xl px-5 pb-20 pt-3 [&>*]:max-w-2xl">
         <Link href={`/?shelf=${item.status}`} className="btn-quiet -ml-3">
           ← Back to shelves
         </Link>
 
-        <div className="mt-4 flex gap-5">
-          <Cover url={b.cover_url} title={b.title} className="w-28 shrink-0 sm:w-36" priority />
+        <div className="mt-6 flex items-start gap-6 sm:gap-8">
+          <Cover url={b.cover_url} title={b.title} natural className="book-open w-32 shrink-0 sm:w-48" priority />
           <div className="min-w-0">
             <h1 className="font-serif text-2xl leading-tight sm:text-3xl">{b.title}</h1>
             <p className="mt-1 text-muted">{b.authors.join(", ")}</p>

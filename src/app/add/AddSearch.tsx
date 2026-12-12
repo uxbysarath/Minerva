@@ -51,26 +51,35 @@ export default function AddSearch() {
   }
 
   return (
-    <div className="mt-5">
-      <input
-        autoFocus
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Search by title, author or ISBN"
-        className="field"
-        aria-label="Search books"
-      />
+    <div className="mt-7">
+      <div className="relative max-w-3xl">
+        <svg
+          className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted"
+          width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          autoFocus
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search by title, author or ISBN"
+          className="field !rounded-2xl !border-2 !border-ink/15 !bg-white !py-4 !pl-14 !pr-5 !text-xl shadow-[0_6px_24px_-12px_rgba(31,42,68,0.35)] focus:!border-accent"
+          aria-label="Search books"
+        />
+      </div>
       {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
 
-      <ul className="mt-5 divide-y divide-line">
+      <ul className="mt-8 grid gap-x-12 md:grid-cols-2">
         {results?.map((b) => {
           const done = added[key(b)];
           return (
-            <li key={key(b)} className="flex gap-4 py-4">
-              <Cover url={b.cover_url} title={b.title} small className="w-16 shrink-0" />
+            <li key={key(b)} className="flex gap-5 border-b border-line py-5">
+              <Cover url={b.cover_url} title={b.title} className="w-24 shrink-0 sm:w-28" />
               <div className="flex min-w-0 flex-1 flex-col">
-                <h2 className="font-serif text-lg leading-snug">{b.title}</h2>
+                <h2 className="font-serif text-xl leading-snug">{b.title}</h2>
                 <p className="truncate text-sm text-muted">
                   {b.authors.join(", ") || "Unknown author"}
                   {b.published_year ? ` · ${b.published_year}` : ""}
@@ -100,12 +109,12 @@ export default function AddSearch() {
         })}
       </ul>
 
-      {loading && <p className="mt-8 text-center text-sm text-muted">Searching…</p>}
+      {loading && <p className="mt-8 text-sm text-muted">Searching…</p>}
       {results && results.length === 0 && !loading && (
-        <p className="mt-8 text-center text-sm text-muted">No books found. Try a different spelling.</p>
+        <p className="mt-8 text-sm text-muted">No books found. Try a different spelling.</p>
       )}
       {!active && (
-        <p className="mt-8 text-center text-sm text-muted">
+        <p className="mt-8 text-sm text-muted">
           Type a title to begin. Or{" "}
           <Link href="/settings#import" className="underline underline-offset-2">
             import from Goodreads

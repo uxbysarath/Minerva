@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Cover from "@/components/Cover";
-import Stars from "@/components/Stars";
+import ShelfGrid from "@/components/ShelfGrid";
 import { getPublicProfile } from "@/lib/profile";
-import type { ShelfItem } from "@/lib/types";
 
 export const revalidate = 60;
 
@@ -45,21 +43,26 @@ export default async function PublicProfile({ params }: Props) {
 
   return (
     <>
-      <header className="mx-auto flex w-full max-w-4xl items-center justify-between px-5 py-4">
-        <Link href="/" aria-label="Minerva">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-horizontal.svg" alt="Minerva" width={105} height={28} className="h-7 w-auto" />
-        </Link>
-        <Link href="/login" className="btn-quiet">
-          Make your own
-        </Link>
+      <header className="bg-ink">
+        <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-5 sm:h-24">
+          <Link href="/" aria-label="Minerva">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-horizontal-dark.svg" alt="Minerva" width={168} height={45} className="h-9 w-auto sm:h-12" />
+          </Link>
+          <Link
+            href="/login"
+            className="inline-flex items-center rounded-md bg-accent px-4 py-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-ink transition hover:brightness-110"
+          >
+            Make your own
+          </Link>
+        </div>
       </header>
-      <main className="mx-auto max-w-4xl px-5 pb-20">
-        <div className="pb-6 pt-4">
-          <h1 className="font-serif text-3xl sm:text-4xl">
+      <main className="mx-auto max-w-6xl px-5 pb-24">
+        <div className="pb-4 pt-10 sm:pt-14">
+          <h1 className="font-serif text-4xl sm:text-5xl">
             {profile.display_name || `@${profile.username}`}
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-2 text-muted">
             @{profile.username} · {read.length} read · {reading.length} reading · {want.length} to read
           </p>
         </div>
@@ -70,31 +73,17 @@ export default async function PublicProfile({ params }: Props) {
 
         {reading.length > 0 && (
           <Section title="Reading">
-            <CoverGrid items={reading} />
-          </Section>
-        )}
-        {want.length > 0 && (
-          <Section title="Want to read">
-            <CoverGrid items={want} />
+            <ShelfGrid items={reading} />
           </Section>
         )}
         {read.length > 0 && (
           <Section title="Read">
-            <ul className="divide-y divide-line">
-              {read.map((i) => (
-                <li key={i.id} className="flex gap-4 py-4">
-                  <Cover url={i.book.cover_url} title={i.book.title} small className="w-14 shrink-0 sm:w-16" />
-                  <div className="min-w-0">
-                    <p className="font-serif text-lg leading-snug">{i.book.title}</p>
-                    <p className="text-sm text-muted">{i.book.authors.join(", ")}</p>
-                    <div className="mt-1.5">
-                      <Stars value={i.rating} />
-                    </div>
-                    {i.note && <p className="mt-2 text-sm leading-relaxed text-ink/80">{i.note}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <ShelfGrid items={read} />
+          </Section>
+        )}
+        {want.length > 0 && (
+          <Section title="Want to read">
+            <ShelfGrid items={want} />
           </Section>
         )}
       </main>
@@ -104,23 +93,9 @@ export default async function PublicProfile({ params }: Props) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="mb-4 border-b border-line pb-2 font-serif text-xl">{title}</h2>
+    <section className="mt-10">
+      <h2 className="mb-6 border-b border-line pb-3 font-serif text-2xl">{title}</h2>
       {children}
     </section>
-  );
-}
-
-function CoverGrid({ items }: { items: ShelfItem[] }) {
-  return (
-    <ul className="grid grid-cols-3 gap-x-5 gap-y-8 sm:grid-cols-5 md:grid-cols-6">
-      {items.map((i) => (
-        <li key={i.id}>
-          <Cover url={i.book.cover_url} title={i.book.title} />
-          <div className="ledge" />
-          <p className="mt-3 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
-        </li>
-      ))}
-    </ul>
   );
 }

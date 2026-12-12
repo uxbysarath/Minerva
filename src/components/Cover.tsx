@@ -18,11 +18,13 @@ function spineColor(title: string) {
   return SPINES[h % SPINES.length];
 }
 
-const BOX = 2 / 3; // the slot every cover sits in; books stand on its bottom edge
+const BOX = 2 / 3; // the slot every shelf cover sits in; books stand on its bottom edge
 
 /**
  * A book, not a thumbnail: the cover keeps its real proportions (never cropped),
- * stands on the bottom of its slot, and gets a spine hinge, page-edge highlight and shadow.
+ * and gets a spine hinge, page-edge highlight and shadow.
+ * - default: stands on the bottom of a 2:3 slot (for shelves, so a row lines up)
+ * - `natural`: sized by the image itself, top-aligned (for the book page)
  */
 export default function Cover({
   url,
@@ -30,6 +32,7 @@ export default function Cover({
   className = "",
   priority = false,
   small = false,
+  natural = false,
 }: {
   url: string | null;
   title: string;
@@ -37,38 +40,66 @@ export default function Cover({
   priority?: boolean;
   /** Tiny thumbnails (list rows) keep the lighter image. */
   small?: boolean;
+  natural?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const [ratio, setRatio] = useState<number | null>(null);
   const src = url && !small ? hires(url) : url;
   const showImage = Boolean(src) && !failed;
 
+  const img = showImage && (
+    <img
+      src={src ?? undefined}
+      alt={title}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      onLoad={(e) => {
+        const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+        if (w && h) setRatio(w / h);
+      }}
+      onError={() => setFailed(true)}
+      className={natural ? "block h-auto w-full" : "block h-full w-full"}
+      referrerPolicy="no-referrer"
+    />
+  );
+  const placeholder = (
+    <div
+      className="flex aspect-[2/3] w-full items-center justify-center p-[12%] text-center font-serif leading-snug text-paper/90"
+      style={{ background: spineColor(title) }}
+    >
+      {title}
+    </div>
+  );
+
+  if (natural) {
+    return (
+      <div className={`${className}`}>
+        <div className="book relative overflow-hidden">{showImage ? img : placeholder}</div>
+      </div>
+    );
+  }
+
   // Wider-than-slot covers fill the width; taller ones fill the height. Never crop.
   const r = ratio ?? BOX;
-  const fit = r >= BOX ? { width: "100%", aspectRatio: String(r) } : { height: "100%", aspectRatio: String(r) };
+  const fit =
+    r >= BOX ? { width: "100%", aspectRatio: String(r) } : { height: "100%", aspectRatio: String(r) };
 
   return (
-    <div className={`relative flex aspect-[2/3] items-end justify-center ${className}`}>
+    <div
+      className={`relative flex aspect-[2/3] items-end justify-center ${className}`}
+      style={{ perspective: "900px" }}
+    >
       <div
         className="book relative overflow-hidden"
-        style={showImage ? fit : { width: "100%", height: "100%", background: spineColor(title) }}
+        style={showImage ? fit : { width: "100%", height: "100%" }}
       >
         {showImage ? (
-          <img
-            src={src ?? undefined}
-            alt={title}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            onLoad={(e) => {
-              const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-              if (w && h) setRatio(w / h);
-            }}
-            onError={() => setFailed(true)}
-            className="block h-full w-full"
-            referrerPolicy="no-referrer"
-          />
+          img
         ) : (
-          <div className="flex h-full w-full items-center justify-center p-[12%] text-center font-serif text-[0.8em] leading-snug text-paper/90">
+          <div
+            className="flex h-full w-full items-center justify-center p-[12%] text-center font-serif text-[0.85em] leading-snug text-paper/90"
+            style={{ background: spineColor(title) }}
+          >
             {title}
           </div>
         )}
