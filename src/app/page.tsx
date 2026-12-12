@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getViewer, requireProfile } from "@/lib/auth";
+import { isConfigured } from "@/lib/supabase/server";
 import Header from "@/components/Header";
 import Cover from "@/components/Cover";
 import Stars from "@/components/Stars";
@@ -17,6 +18,7 @@ export default async function Home({
 }: {
   searchParams: Promise<{ shelf?: string; view?: string }>;
 }) {
+  if (!isConfigured()) return <Landing />;
   const viewer = await getViewer();
   if (!viewer) return <Landing />;
   const { supabase, user } = await requireProfile();
@@ -168,9 +170,8 @@ function Landing() {
       <main className="mx-auto flex max-w-2xl flex-col items-center px-5 pb-24 pt-14 text-center sm:pt-24">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon.svg" alt="" width={112} height={112} />
-        <h1 className="mt-8 font-serif text-4xl leading-tight sm:text-5xl">
-          Keep track of the books
-          <br />
+        <h1 className="mt-8 font-serif text-[2rem] leading-tight sm:text-5xl">
+          Keep track of the books <br className="hidden sm:block" />
           that keep you company.
         </h1>
         <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
