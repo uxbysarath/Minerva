@@ -5,7 +5,8 @@ import Link from "next/link";
 import Cover from "@/components/Cover";
 import { addBook } from "@/app/actions";
 import type { BookData, Status } from "@/lib/types";
-import { STATUS_LABEL } from "@/lib/types";
+import { STATUSES, STATUS_LABEL } from "@/lib/types";
+import StatusIcon, { STATUS_COLOR } from "@/components/StatusIcon";
 
 const key = (b: BookData) => `${b.source}:${b.source_id}`;
 
@@ -86,21 +87,26 @@ export default function AddSearch() {
                 </p>
                 <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
                   {done ? (
-                    <span className="text-sm text-accent-ink">
-                      ✓ Added to {STATUS_LABEL[done]}
+                    <span className="inline-flex items-center gap-2 text-sm font-medium" style={{ color: STATUS_COLOR[done] }}>
+                      <StatusIcon status={done} size={22} filled />
+                      Added to {STATUS_LABEL[done]}
                     </span>
                   ) : (
-                    <>
-                      <button disabled={pending} onClick={() => add(b, "want")} className="btn !px-3.5 !py-1.5">
-                        + Want to read
-                      </button>
-                      <button disabled={pending} onClick={() => add(b, "reading")} className="btn-quiet">
-                        Reading
-                      </button>
-                      <button disabled={pending} onClick={() => add(b, "read")} className="btn-quiet">
-                        Read
-                      </button>
-                    </>
+                    <div className="flex gap-2" role="group" aria-label="Add to shelf">
+                      {STATUSES.map((st) => (
+                        <button
+                          key={st}
+                          disabled={pending}
+                          onClick={() => add(b, st)}
+                          title={`Add to ${STATUS_LABEL[st]}`}
+                          aria-label={`Add to ${STATUS_LABEL[st]}`}
+                          className="group/s flex w-[4.25rem] flex-col items-center gap-1 rounded-xl border border-line bg-white/70 px-1 py-2.5 text-muted transition hover:border-transparent hover:bg-card hover:text-ink active:scale-95"
+                        >
+                          <StatusIcon status={st} size={26} />
+                          <span className="text-[11px] font-medium leading-none">{STATUS_LABEL[st]}</span>
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>

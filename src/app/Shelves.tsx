@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Cover from "@/components/Cover";
 import ShelfGrid from "@/components/ShelfGrid";
+import StatusIcon, { STATUS_COLOR } from "@/components/StatusIcon";
 import Stars from "@/components/Stars";
 import { moveShelf } from "@/app/actions";
 import { STATUSES, STATUS_LABEL, type ShelfItem, type Status } from "@/lib/types";
@@ -68,7 +69,11 @@ export default function Shelves({
                     : "border-transparent text-muted hover:text-ink"
                 }`}
               >
-                {STATUS_LABEL[s]} <span className="ml-0.5 text-muted">{counts[s]}</span>
+                <span className="inline-flex items-center gap-2">
+                  <StatusIcon status={s} size={22} color={s === shelf ? STATUS_COLOR[s] : undefined} />
+                  <span>{STATUS_LABEL[s]}</span>
+                  <span className="text-muted">{counts[s]}</span>
+                </span>
               </button>
             ))}
           </nav>

@@ -4,6 +4,7 @@ import { requireProfile } from "@/lib/auth";
 import Header from "@/components/Header";
 import Cover from "@/components/Cover";
 import StarInput from "@/components/StarInput";
+import StatusIcon, { STATUS_COLOR } from "@/components/StatusIcon";
 import { moveShelf, removeItem, saveItem } from "@/app/actions";
 import { getItem } from "@/lib/data";
 import { STATUSES, STATUS_LABEL } from "@/lib/types";
@@ -46,21 +47,38 @@ export default async function BookPage({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-3 gap-1 rounded-full bg-card p-1" role="group" aria-label="Move to shelf">
-          {STATUSES.map((s) => (
-            <form key={s} action={moveShelf.bind(null, item.id, s)}>
-              <button
-                disabled={s === item.status}
-                className={`w-full rounded-full px-2 py-2 text-sm transition ${
-                  s === item.status
-                    ? "bg-ink font-medium text-paper"
-                    : "text-muted hover:bg-white hover:text-ink"
-                }`}
-              >
-                {STATUS_LABEL[s]}
-              </button>
-            </form>
-          ))}
+        <div
+          className="mt-8 grid grid-cols-3 overflow-hidden rounded-xl border border-line bg-white/70"
+          role="group"
+          aria-label="Move to shelf"
+        >
+          {STATUSES.map((s, n) => {
+            const active = s === item.status;
+            return (
+              <form key={s} action={moveShelf.bind(null, item.id, s)} className={n > 0 ? "border-l border-line" : ""}>
+                <button
+                  disabled={active}
+                  title={STATUS_LABEL[s]}
+                  aria-current={active ? "true" : undefined}
+                  className={`flex w-full flex-col items-center gap-2 px-2 py-5 transition ${
+                    active
+                      ? "!cursor-default bg-card"
+                      : "text-muted hover:bg-card hover:text-ink"
+                  }`}
+                >
+                  <StatusIcon
+                    status={s}
+                    size={34}
+                    filled={active}
+                    color={active ? STATUS_COLOR[s] : undefined}
+                  />
+                  <span className={`text-sm ${active ? "font-semibold text-ink" : ""}`}>
+                    {STATUS_LABEL[s]}
+                  </span>
+                </button>
+              </form>
+            );
+          })}
         </div>
 
         <form action={saveItem.bind(null, item.id)} className="mt-8 space-y-6">

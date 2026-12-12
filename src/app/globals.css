@@ -90,13 +90,13 @@ body {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50;
+    @apply cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50;
   }
   .btn-quiet {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition hover:bg-card hover:text-ink;
+    @apply cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted transition hover:bg-card hover:text-ink;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition hover:bg-card active:scale-[0.98] disabled:opacity-50;
+    @apply cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition hover:bg-card active:scale-[0.98] disabled:opacity-50;
   }
   .field {
     @apply w-full rounded-xl border border-line bg-white/60 px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-ink/40 focus:bg-white;
