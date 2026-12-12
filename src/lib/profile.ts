@@ -1,19 +1,19 @@
-import { createPublicClient } from "@/lib/supabase/server";
-import type { ShelfItem } from "@/lib/types";
+import "server-only";
+import { db } from "@/lib/firebase/admin";
+import { listItems } from "@/lib/data";
 
-/** Public profile + shelves. Returns null when missing or private (RLS hides it). */
+/** Public profile + shelves. Returns null when missing or private. */
 export async function getPublicProfile(username: string) {
-  const supabase = createPublicClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, username, display_name")
-    .eq("username", username.toLowerCase())
-    .maybeSingle();
-  if (!profile) return null;
-  const { data } = await supabase
-    .from("shelf_items")
-    .select("id, status, rating, note, started_at, finished_at, created_at, books(*)")
-    .eq("user_id", profile.id)
-    .order("created_at", { ascending: false });
-  return { profile, items: (data ?? []) as unknown as ShelfItem[] };
+  const name = username.toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(name)) return null;
+  const u = await db().doc(`usernames/${name}`).get();
+  if (!u.exists) return null;
+  const uid = u.data()!.uid as string;
+  const p = await db().doc(`profiles/${uid}`).get();
+  const profile = p.data();
+  if (!profile || !profile.is_public) return null;
+  return {
+    profile: { username: profile.username as string, display_name: (profile.display_name as string) ?? null },
+    items: await listItems(uid),
+  };
 }

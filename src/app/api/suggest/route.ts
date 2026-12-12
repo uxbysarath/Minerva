@@ -1,9 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { getViewer } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/server";
+import { db } from "@/lib/firebase/admin";
+import { listItems } from "@/lib/data";
 import { filterSuggestions, type Suggestion } from "@/lib/suggest";
-import type { ShelfItem } from "@/lib/types";
 
 export const maxDuration = 60;
 
@@ -31,17 +31,26 @@ const SCHEMA = {
   additionalProperties: false,
 } as const;
 
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+/** Atomically count one suggestion for today. False when over the limit. */
+async function consumeSuggestion(uid: string) {
+  const ref = db().doc(`suggestionUsage/${uid}_${todayKey()}`);
+  return db().runTransaction(async (tx) => {
+    const used = ((await tx.get(ref)).data()?.count as number | undefined) ?? 0;
+    if (used >= DAILY_LIMIT) return false;
+    tx.set(ref, { user_id: uid, count: used + 1 });
+    return true;
+  });
+}
+
 export async function POST() {
   const viewer = await getViewer();
-  if (!viewer?.profile?.username)
+  if (!viewer?.profile)
     return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  const { supabase, user } = viewer;
+  const { uid } = viewer.user;
 
-  const { data } = await supabase
-    .from("shelf_items")
-    .select("status, rating, books(title, authors)")
-    .eq("user_id", user.id);
-  const items = (data ?? []) as unknown as Pick<ShelfItem, "status" | "rating" | "books">[];
+  const items = await listItems(uid);
   const read = items.filter((i) => i.status === "read");
   if (read.length === 0)
     return NextResponse.json(
@@ -50,35 +59,27 @@ export async function POST() {
     );
 
   // Own key: no limit. Otherwise use the server key, limited per user per day.
-  const admin = createAdminClient();
-  const { data: secret } = await admin
-    .from("user_secrets")
-    .select("anthropic_api_key")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  const userKey = secret?.anthropic_api_key || null;
+  const secret = await db().doc(`userSecrets/${uid}`).get();
+  const userKey = (secret.data()?.anthropic_api_key as string | undefined) || null;
   const apiKey = userKey ?? process.env.ANTHROPIC_API_KEY;
   if (!apiKey)
     return NextResponse.json(
       { error: "Suggestions aren't set up on this server. Add your own API key in Settings." },
       { status: 503 },
     );
-  if (!userKey) {
-    const { data: ok } = await supabase.rpc("consume_suggestion", { max_per_day: DAILY_LIMIT });
-    if (!ok)
-      return NextResponse.json(
-        { error: `You've used your ${DAILY_LIMIT} suggestions for today. Add your own API key in Settings for more.` },
-        { status: 429 },
-      );
-  }
+  if (!userKey && !(await consumeSuggestion(uid)))
+    return NextResponse.json(
+      { error: `You've used your ${DAILY_LIMIT} suggestions for today. Add your own API key in Settings for more.` },
+      { status: 429 },
+    );
 
   const readList = read
     .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
     .slice(0, 80)
-    .map((i) => `- ${i.books.title} by ${i.books.authors.join(", ") || "unknown"}${i.rating ? ` (${i.rating}/5)` : " (unrated)"}`)
+    .map((i) => `- ${i.book.title} by ${i.book.authors.join(", ") || "unknown"}${i.rating ? ` (${i.rating}/5)` : " (unrated)"}`)
     .join("\n");
   const shelvedList = items
-    .map((i) => i.books.title)
+    .map((i) => i.book.title)
     .slice(0, 300)
     .join("; ");
 
@@ -103,7 +104,7 @@ export async function POST() {
     const parsed = JSON.parse(text && "text" in text ? text.text : "{}") as { suggestions?: Suggestion[] };
     const suggestions = filterSuggestions(
       parsed.suggestions ?? [],
-      items.map((i) => i.books),
+      items.map((i) => i.book),
     );
     return NextResponse.json({ suggestions });
   } catch (e) {

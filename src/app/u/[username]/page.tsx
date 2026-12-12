@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const read = data.items.filter((i) => i.status === "read").length;
   const reading = data.items.find((i) => i.status === "reading");
   const description = `${read} book${read === 1 ? "" : "s"} read${
-    reading ? `. Currently reading ${reading.books.title}` : ""
+    reading ? `. Currently reading ${reading.book.title}` : ""
   }.`;
   return {
     title: `${name}'s shelves`,
@@ -83,10 +83,10 @@ export default async function PublicProfile({ params }: Props) {
             <ul className="divide-y divide-line">
               {read.map((i) => (
                 <li key={i.id} className="flex gap-4 py-4">
-                  <Cover url={i.books.cover_url} title={i.books.title} className="w-14 shrink-0 sm:w-16" />
+                  <Cover url={i.book.cover_url} title={i.book.title} className="w-14 shrink-0 sm:w-16" />
                   <div className="min-w-0">
-                    <p className="font-serif text-lg leading-snug">{i.books.title}</p>
-                    <p className="text-sm text-muted">{i.books.authors.join(", ")}</p>
+                    <p className="font-serif text-lg leading-snug">{i.book.title}</p>
+                    <p className="text-sm text-muted">{i.book.authors.join(", ")}</p>
                     <div className="mt-1.5">
                       <Stars value={i.rating} />
                     </div>
@@ -116,8 +116,8 @@ function CoverGrid({ items }: { items: ShelfItem[] }) {
     <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5 md:grid-cols-6">
       {items.map((i) => (
         <li key={i.id}>
-          <Cover url={i.books.cover_url} title={i.books.title} />
-          <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug">{i.books.title}</p>
+          <Cover url={i.book.cover_url} title={i.book.title} />
+          <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
         </li>
       ))}
     </ul>

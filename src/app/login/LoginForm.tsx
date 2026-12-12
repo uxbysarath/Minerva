@@ -1,36 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import {
+  GoogleAuthProvider,
+  sendSignInLinkToEmail,
+  signInWithPopup,
+} from "firebase/auth";
+import { clientAuth, establishSession } from "@/lib/firebase/client";
+
+export const EMAIL_KEY = "minerva:emailForSignIn";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
 
-  const redirectTo = () => `${window.location.origin}/auth/callback`;
-
   async function google() {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: redirectTo() },
-    });
+    setState("idle");
+    try {
+      const cred = await signInWithPopup(clientAuth(), new GoogleAuthProvider());
+      await establishSession(cred.user);
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+      setState("error");
+      setMessage("Google sign-in failed. Please try again.");
+    }
   }
 
   async function magic(e: React.FormEvent) {
     e.preventDefault();
     setState("sending");
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { emailRedirectTo: redirectTo() },
-    });
-    if (error) {
-      setState("error");
-      setMessage(error.message);
-    } else {
+    try {
+      await sendSignInLinkToEmail(clientAuth(), email, {
+        url: `${window.location.origin}/login/finish`,
+        handleCodeInApp: true,
+      });
+      window.localStorage.setItem(EMAIL_KEY, email);
       setState("sent");
+    } catch {
+      setState("error");
+      setMessage("Couldn't send the link. Check the address and try again.");
     }
   }
 
@@ -60,9 +70,9 @@ export default function LoginForm() {
           <button className="btn w-full py-3" disabled={state === "sending"}>
             {state === "sending" ? "Sending…" : "Email me a magic link"}
           </button>
-          {state === "error" && <p className="text-sm text-red-700">{message}</p>}
         </form>
       )}
+      {state === "error" && <p className="text-sm text-red-700">{message}</p>}
     </div>
   );
 }

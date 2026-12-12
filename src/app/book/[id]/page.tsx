@@ -5,7 +5,8 @@ import Header from "@/components/Header";
 import Cover from "@/components/Cover";
 import StarInput from "@/components/StarInput";
 import { moveShelf, removeItem, saveItem } from "@/app/actions";
-import { STATUSES, STATUS_LABEL, type ShelfItem } from "@/lib/types";
+import { getItem } from "@/lib/data";
+import { STATUSES, STATUS_LABEL } from "@/lib/types";
 
 export const metadata = { title: "Book" };
 
@@ -18,17 +19,11 @@ export default async function BookPage({
 }) {
   const { id } = await params;
   const { saved } = await searchParams;
-  const { supabase, user, profile } = await requireProfile();
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data } = await supabase
-    .from("shelf_items")
-    .select("id, status, rating, note, started_at, finished_at, created_at, books(*)")
-    .eq("id", id)
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (!data) notFound();
-  const item = data as unknown as ShelfItem;
-  const b = item.books;
+  const { user, profile } = await requireProfile();
+  if (!/^[A-Za-z0-9_-]{1,300}$/.test(id)) notFound();
+  const item = await getItem(user.uid, id);
+  if (!item) notFound();
+  const b = item.book;
 
   return (
     <>

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { getViewer, requireProfile } from "@/lib/auth";
-import { isConfigured } from "@/lib/supabase/server";
+import { isConfigured } from "@/lib/firebase/admin";
+import { listItems } from "@/lib/data";
 import Header from "@/components/Header";
 import Cover from "@/components/Cover";
 import Stars from "@/components/Stars";
@@ -18,19 +20,14 @@ export default async function Home({
 }: {
   searchParams: Promise<{ shelf?: string; view?: string }>;
 }) {
+  await connection(); // always render per request: the page depends on the session
   if (!isConfigured()) return <Landing />;
   const viewer = await getViewer();
   if (!viewer) return <Landing />;
-  const { supabase, user } = await requireProfile();
-  const { profile } = viewer as { profile: { username: string } };
+  const { user, profile } = await requireProfile();
   const sp = await searchParams;
 
-  const { data } = await supabase
-    .from("shelf_items")
-    .select("id, status, rating, note, started_at, finished_at, created_at, books(*)")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-  const items = (data ?? []) as unknown as ShelfItem[];
+  const items: ShelfItem[] = await listItems(user.uid);
   const counts = { want: 0, reading: 0, read: 0 } as Record<Status, number>;
   items.forEach((i) => counts[i.status]++);
 
@@ -99,12 +96,12 @@ export default async function Home({
               <li key={i.id}>
                 <Link href={`/book/${i.id}`} className="group block">
                   <Cover
-                    url={i.books.cover_url}
-                    title={i.books.title}
+                    url={i.book.cover_url}
+                    title={i.book.title}
                     priority={idx < 6}
                     className="transition group-hover:-translate-y-0.5"
                   />
-                  <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug">{i.books.title}</p>
+                  <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
                   <div className="mt-1">
                     <Stars value={i.rating} size={12} />
                   </div>
@@ -117,11 +114,11 @@ export default async function Home({
             {shown.map((i) => (
               <li key={i.id} className="flex items-center gap-4 py-4">
                 <Link href={`/book/${i.id}`} className="shrink-0">
-                  <Cover url={i.books.cover_url} title={i.books.title} className="w-12" />
+                  <Cover url={i.book.cover_url} title={i.book.title} className="w-12" />
                 </Link>
                 <Link href={`/book/${i.id}`} className="min-w-0 flex-1">
-                  <p className="truncate font-serif text-base">{i.books.title}</p>
-                  <p className="truncate text-sm text-muted">{i.books.authors.join(", ")}</p>
+                  <p className="truncate font-serif text-base">{i.book.title}</p>
+                  <p className="truncate text-sm text-muted">{i.book.authors.join(", ")}</p>
                   <div className="mt-1">
                     <Stars value={i.rating} size={12} />
                   </div>

@@ -1,5 +1,5 @@
 import { requireProfile } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/server";
+import { db } from "@/lib/firebase/admin";
 import Header from "@/components/Header";
 import { saveApiKey, signOut, updateSettings } from "@/app/actions";
 import ImportForm from "./ImportForm";
@@ -23,12 +23,8 @@ export default async function SettingsPage({
 }) {
   const { user, profile } = await requireProfile();
   const { msg } = await searchParams;
-  const { data: secret } = await createAdminClient()
-    .from("user_secrets")
-    .select("anthropic_api_key")
-    .eq("user_id", user.id)
-    .maybeSingle();
-  const hasKey = !!secret?.anthropic_api_key;
+  const secret = await db().doc(`userSecrets/${user.uid}`).get();
+  const hasKey = !!secret.data()?.anthropic_api_key;
 
   return (
     <>

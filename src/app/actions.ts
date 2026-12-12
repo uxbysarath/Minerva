@@ -1,9 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getViewer, requireProfile } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/server";
+import { db } from "@/lib/firebase/admin";
+import { getItem, listItems } from "@/lib/data";
+import { SESSION_COOKIE } from "@/lib/session";
 import {
   USERNAME_RE,
   norm,
@@ -16,6 +19,11 @@ import {
 
 const isStatus = (s: unknown): s is Status =>
   s === "want" || s === "reading" || s === "read";
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+/** Stable per-user document id, so adding the same book twice is a no-op. */
+const itemId = (uid: string, b: Pick<BookData, "source" | "source_id">) =>
+  `${uid}_${b.source}_${b.source_id}`.replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 300);
 
 /* ───────────── auth & profile ───────────── */
 
@@ -25,32 +33,54 @@ export async function chooseUsername(formData: FormData) {
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
   if (!USERNAME_RE.test(username)) redirect("/onboarding?error=invalid");
 
-  const { error } = await viewer.supabase
-    .from("profiles")
-    .update({ username })
-    .eq("id", viewer.user.id);
-  if (error) redirect("/onboarding?error=" + (error.code === "23505" ? "taken" : "invalid"));
+  const { uid, name } = viewer.user;
+  const firestore = db();
+  let taken = false;
+  await firestore.runTransaction(async (tx) => {
+    const ref = firestore.doc(`usernames/${username}`);
+    const snap = await tx.get(ref);
+    if (snap.exists && snap.data()?.uid !== uid) {
+      taken = true;
+      return;
+    }
+    tx.set(ref, { uid });
+    tx.set(
+      firestore.doc(`profiles/${uid}`),
+      { username, display_name: name, is_public: true, created_at: new Date().toISOString() },
+      { merge: true },
+    );
+  });
+  if (taken) redirect("/onboarding?error=taken");
   redirect("/");
 }
 
 export async function signOut() {
-  const viewer = await getViewer();
-  if (viewer) await viewer.supabase.auth.signOut();
+  (await cookies()).delete(SESSION_COOKIE);
   redirect("/");
 }
 
 export async function updateSettings(formData: FormData) {
-  const { supabase, user, profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
   const display_name = String(formData.get("display_name") ?? "").trim().slice(0, 60) || null;
   const is_public = formData.get("is_public") === "on";
   if (!USERNAME_RE.test(username)) redirect("/settings?msg=invalid");
 
-  const { error } = await supabase
-    .from("profiles")
-    .update({ username, display_name, is_public })
-    .eq("id", user.id);
-  if (error) redirect("/settings?msg=" + (error.code === "23505" ? "taken" : "error"));
+  const firestore = db();
+  let taken = false;
+  await firestore.runTransaction(async (tx) => {
+    if (username !== profile.username) {
+      const next = firestore.doc(`usernames/${username}`);
+      if ((await tx.get(next)).exists) {
+        taken = true;
+        return;
+      }
+      tx.set(next, { uid: user.uid });
+      tx.delete(firestore.doc(`usernames/${profile.username}`));
+    }
+    tx.update(firestore.doc(`profiles/${user.uid}`), { username, display_name, is_public });
+  });
+  if (taken) redirect("/settings?msg=taken");
   revalidatePath(`/u/${profile.username}`);
   revalidatePath(`/u/${username}`);
   redirect("/settings?msg=saved");
@@ -59,111 +89,98 @@ export async function updateSettings(formData: FormData) {
 export async function saveApiKey(formData: FormData) {
   const { user } = await requireProfile();
   const key = String(formData.get("api_key") ?? "").trim();
-  const admin = createAdminClient();
+  const ref = db().doc(`userSecrets/${user.uid}`);
   if (!key) {
-    await admin.from("user_secrets").delete().eq("user_id", user.id);
+    await ref.delete();
     redirect("/settings?msg=keyremoved");
   }
   if (!key.startsWith("sk-ant-")) redirect("/settings?msg=badkey");
-  await admin
-    .from("user_secrets")
-    .upsert({ user_id: user.id, anthropic_api_key: key });
+  await ref.set({ anthropic_api_key: key });
   redirect("/settings?msg=keysaved");
 }
 
 /* ───────────── shelves ───────────── */
 
 export async function addBook(book: BookData, status: Status = "want") {
-  const { supabase, user } = await requireProfile();
+  const { user } = await requireProfile();
   if (!book?.title || !book.source || !book.source_id || !isStatus(status))
     return { ok: false as const, error: "Invalid book" };
 
-  const snapshot = {
+  const snapshot: BookData = {
     source: book.source,
-    source_id: book.source_id,
+    source_id: String(book.source_id).slice(0, 150),
     title: book.title.slice(0, 500),
-    authors: (book.authors ?? []).slice(0, 10),
-    cover_url: book.cover_url,
-    isbn: book.isbn,
-    page_count: book.page_count,
-    published_year: book.published_year,
+    authors: (book.authors ?? []).slice(0, 10).map((a) => String(a).slice(0, 200)),
+    cover_url: book.cover_url ?? null,
+    isbn: book.isbn ?? null,
+    page_count: book.page_count ?? null,
+    published_year: book.published_year ?? null,
   };
-  const { error: upErr } = await supabase
-    .from("books")
-    .upsert(snapshot, { onConflict: "source,source_id", ignoreDuplicates: true });
-  if (upErr) return { ok: false as const, error: upErr.message };
-
-  const { data: row } = await supabase
-    .from("books")
-    .select("id")
-    .eq("source", book.source)
-    .eq("source_id", book.source_id)
-    .single();
-  if (!row) return { ok: false as const, error: "Could not save book" };
-
-  const { error } = await supabase.from("shelf_items").upsert(
-    {
-      user_id: user.id,
-      book_id: row.id,
-      status,
-      started_at: status === "reading" ? today() : null,
-      finished_at: status === "read" ? today() : null,
-    },
-    { onConflict: "user_id,book_id", ignoreDuplicates: true },
-  );
-  if (error) return { ok: false as const, error: error.message };
+  try {
+    // create() fails if the book is already on the shelf, which is fine.
+    await db()
+      .doc(`shelfItems/${itemId(user.uid, snapshot)}`)
+      .create({
+        user_id: user.uid,
+        book: snapshot,
+        status,
+        rating: null,
+        note: null,
+        started_at: status === "reading" ? today() : null,
+        finished_at: status === "read" ? today() : null,
+        created_at: new Date().toISOString(),
+      });
+  } catch (e) {
+    if ((e as { code?: number }).code !== 6) return { ok: false as const, error: "Could not save book" };
+  }
   revalidatePath("/");
   return { ok: true as const };
 }
 
-export async function moveShelf(itemId: string, status: Status) {
-  const { supabase, user, profile } = await requireProfile();
+export async function moveShelf(id: string, status: Status) {
+  const { user, profile } = await requireProfile();
   if (!isStatus(status)) return;
-  const { data: item } = await supabase
-    .from("shelf_items")
-    .select("started_at, finished_at")
-    .eq("id", itemId)
-    .eq("user_id", user.id)
-    .single();
+  const item = await getItem(user.uid, id);
   if (!item) return;
   const patch: Record<string, unknown> = { status };
   if (status === "reading" && !item.started_at) patch.started_at = today();
   if (status === "read" && !item.finished_at) patch.finished_at = today();
-  await supabase.from("shelf_items").update(patch).eq("id", itemId).eq("user_id", user.id);
+  await db().doc(`shelfItems/${id}`).update(patch);
   revalidatePath("/");
   revalidatePath(`/u/${profile.username}`);
   // Moving to Read lands on the book so it can be rated right away.
-  redirect(status === "read" ? `/book/${itemId}` : `/?shelf=${status}`);
+  redirect(status === "read" ? `/book/${id}` : `/?shelf=${status}`);
 }
 
-export async function saveItem(itemId: string, formData: FormData) {
-  const { supabase, user, profile } = await requireProfile();
+export async function saveItem(id: string, formData: FormData) {
+  const { user, profile } = await requireProfile();
+  const item = await getItem(user.uid, id);
+  if (!item) return;
   const status = String(formData.get("status"));
   const rating = Number(formData.get("rating")) || null;
   const note = String(formData.get("note") ?? "").trim().slice(0, 2000) || null;
-  const started_at = String(formData.get("started_at") ?? "") || null;
-  let finished_at = String(formData.get("finished_at") ?? "") || null;
+  const startedRaw = String(formData.get("started_at") ?? "");
+  const finishedRaw = String(formData.get("finished_at") ?? "");
   if (!isStatus(status)) return;
+  let finished_at = isDate(finishedRaw) ? finishedRaw : null;
   if (status === "read" && !finished_at) finished_at = today();
-  await supabase
-    .from("shelf_items")
+  await db()
+    .doc(`shelfItems/${id}`)
     .update({
       status,
       rating: rating && rating >= 1 && rating <= 5 ? rating : null,
       note,
-      started_at,
+      started_at: isDate(startedRaw) ? startedRaw : null,
       finished_at,
-    })
-    .eq("id", itemId)
-    .eq("user_id", user.id);
+    });
   revalidatePath("/");
   revalidatePath(`/u/${profile.username}`);
-  redirect(`/book/${itemId}?saved=1`);
+  redirect(`/book/${id}?saved=1`);
 }
 
-export async function removeItem(itemId: string) {
-  const { supabase, user, profile } = await requireProfile();
-  await supabase.from("shelf_items").delete().eq("id", itemId).eq("user_id", user.id);
+export async function removeItem(id: string) {
+  const { user, profile } = await requireProfile();
+  if (await getItem(user.uid, id)) await db().doc(`shelfItems/${id}`).delete();
   revalidatePath("/");
   revalidatePath(`/u/${profile.username}`);
   redirect("/");
@@ -172,105 +189,68 @@ export async function removeItem(itemId: string) {
 /* ───────────── Goodreads import ───────────── */
 
 export async function importBatch(rows: ImportRow[]): Promise<ImportResult> {
-  const { supabase, user, profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
   const result: ImportResult = { imported: 0, skipped: 0, failed: 0 };
-  const batch = (Array.isArray(rows) ? rows : []).slice(0, 150).filter(
+  const input = Array.isArray(rows) ? rows.slice(0, 150) : [];
+  const batch = input.filter(
     (r) => r && typeof r.title === "string" && r.title.trim() && isStatus(r.status),
   );
-  result.failed += (Array.isArray(rows) ? Math.min(rows.length, 150) : 0) - batch.length;
+  result.failed += input.length - batch.length;
   if (!batch.length) return result;
 
   try {
-    // 1. Match against books we already hold: ISBN first, then title + author.
-    const isbns = [...new Set(batch.map((r) => r.isbn).filter(Boolean))] as string[];
-    const titles = [...new Set(batch.map((r) => r.title))];
-    const byIsbn = new Map<string, string>();
-    const byTitle = new Map<string, string>();
-    if (isbns.length) {
-      const { data } = await supabase.from("books").select("id, isbn").in("isbn", isbns);
-      data?.forEach((b) => b.isbn && byIsbn.set(b.isbn, b.id));
-    }
-    const { data: tm } = await supabase.from("books").select("id, title, authors").in("title", titles);
-    tm?.forEach((b) => byTitle.set(norm(b.title) + "|" + norm(b.authors?.[0] ?? ""), b.id));
+    // Match what's already on this shelf: ISBN first, then title + author.
+    const existing = await listItems(user.uid);
+    const byIsbn = new Set(existing.map((i) => i.book.isbn).filter(Boolean));
+    const keyOf = (title: string, author?: string) => norm(title) + "|" + norm(author ?? "");
+    const byTitle = new Set(existing.map((i) => keyOf(i.book.title, i.book.authors[0])));
+    const seenIds = new Set(existing.map((i) => i.id));
 
-    const keyOf = (r: ImportRow) => norm(r.title) + "|" + norm(r.authors[0] ?? "");
-    const resolved = new Map<ImportRow, string>();
-    const toCreate: (BookData & { _row: ImportRow })[] = [];
+    const firestore = db();
+    const writes = firestore.batch();
+    let pending = 0;
     for (const r of batch) {
-      const hit = (r.isbn && byIsbn.get(r.isbn)) || byTitle.get(keyOf(r));
-      if (hit) resolved.set(r, hit);
-      else
-        toCreate.push({
-          _row: r,
-          source: "goodreads",
-          source_id: r.gid || r.isbn || keyOf(r),
-          title: r.title.slice(0, 500),
-          authors: r.authors.slice(0, 10),
-          cover_url: r.isbn ? `https://covers.openlibrary.org/b/isbn/${r.isbn}-M.jpg?default=false` : null,
-          isbn: r.isbn,
-          page_count: r.pages,
-          published_year: r.year,
-        });
-    }
-
-    // 2. Create snapshots for books we've never seen.
-    if (toCreate.length) {
-      const uniq = new Map(toCreate.map((b) => [b.source_id, b]));
-      const payload = [...uniq.values()].map((b) => {
-        const rest = { ...b } as Partial<typeof b>;
-        delete rest._row;
-        return rest;
-      });
-      const { error } = await supabase
-        .from("books")
-        .upsert(payload, { onConflict: "source,source_id", ignoreDuplicates: true });
-      if (error) throw error;
-      const { data } = await supabase
-        .from("books")
-        .select("id, source_id")
-        .eq("source", "goodreads")
-        .in("source_id", [...uniq.keys()]);
-      const idBySource = new Map(data?.map((b) => [b.source_id, b.id]));
-      for (const b of toCreate) {
-        const id = idBySource.get(b.source_id);
-        if (id) resolved.set(b._row, id);
+      const book: BookData = {
+        source: "goodreads",
+        source_id: r.gid || r.isbn || keyOf(r.title, r.authors[0]),
+        title: r.title.slice(0, 500),
+        authors: r.authors.slice(0, 10),
+        cover_url: r.isbn ? `https://covers.openlibrary.org/b/isbn/${r.isbn}-M.jpg?default=false` : null,
+        isbn: r.isbn,
+        page_count: r.pages,
+        published_year: r.year,
+      };
+      const id = itemId(user.uid, book);
+      const title = keyOf(r.title, r.authors[0]);
+      if ((r.isbn && byIsbn.has(r.isbn)) || byTitle.has(title) || seenIds.has(id)) {
+        result.skipped++;
+        continue;
       }
-    }
-
-    // 3. Add to the shelf, skipping books already there.
-    const ids = [...new Set(resolved.values())];
-    const { data: have } = await supabase
-      .from("shelf_items")
-      .select("book_id")
-      .eq("user_id", user.id)
-      .in("book_id", ids);
-    const onShelf = new Set(have?.map((h) => h.book_id));
-    const items = new Map<string, Record<string, unknown>>();
-    for (const r of batch) {
-      const bookId = resolved.get(r);
-      if (!bookId) { result.failed++; continue; }
-      if (onShelf.has(bookId) || items.has(bookId)) { result.skipped++; continue; }
-      items.set(bookId, {
-        user_id: user.id,
-        book_id: bookId,
+      byTitle.add(title);
+      seenIds.add(id);
+      if (r.isbn) byIsbn.add(r.isbn);
+      writes.set(firestore.doc(`shelfItems/${id}`), {
+        user_id: user.uid,
+        book,
         status: r.status,
         rating: r.rating && r.rating >= 1 && r.rating <= 5 ? r.rating : null,
         note: r.note ? r.note.slice(0, 2000) : null,
+        started_at: null,
         finished_at: r.status === "read" ? r.finished_at : null,
+        created_at: new Date().toISOString(),
       });
+      pending++;
     }
-    if (items.size) {
-      const { error } = await supabase.from("shelf_items").insert([...items.values()]);
-      if (error) {
-        result.failed += items.size;
-      } else {
-        result.imported += items.size;
-      }
+    if (pending) {
+      await writes.commit();
+      result.imported = pending;
     }
   } catch {
-    result.failed = batch.length - result.skipped - result.imported;
+    result.failed = batch.length - result.skipped;
+    result.imported = 0;
   }
   revalidatePath("/");
   revalidatePath(`/u/${profile.username}`);
   return result;
 }
+

@@ -19,8 +19,6 @@ export type BookData = {
   published_year: number | null;
 };
 
-export type Book = BookData & { id: string };
-
 export type ShelfItem = {
   id: string;
   status: Status;
@@ -29,12 +27,12 @@ export type ShelfItem = {
   started_at: string | null;
   finished_at: string | null;
   created_at: string;
-  books: Book;
+  book: BookData;
 };
 
 export type Profile = {
   id: string;
-  username: string | null;
+  username: string;
   display_name: string | null;
   is_public: boolean;
 };

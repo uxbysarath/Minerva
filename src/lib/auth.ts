@@ -1,28 +1,36 @@
+import "server-only";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { adminAuth, db, isConfigured } from "@/lib/firebase/admin";
+import { SESSION_COOKIE } from "@/lib/session";
 import type { Profile } from "@/lib/types";
 
+export type Viewer = {
+  user: { uid: string; email: string | null; name: string | null };
+  profile: Profile | null;
+};
+
 /** Current user + profile, or null when signed out. */
-export async function getViewer() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, username, display_name, is_public")
-    .eq("id", user.id)
-    .maybeSingle();
-  return { supabase, user, profile: profile as Profile | null };
+export async function getViewer(): Promise<Viewer | null> {
+  const store = await cookies(); // opts the route into dynamic rendering
+  const cookie = store.get(SESSION_COOKIE)?.value;
+  if (!cookie || !isConfigured()) return null;
+  try {
+    const token = await adminAuth().verifySessionCookie(cookie);
+    const snap = await db().doc(`profiles/${token.uid}`).get();
+    return {
+      user: { uid: token.uid, email: token.email ?? null, name: (token.name as string) ?? null },
+      profile: snap.exists ? ({ id: token.uid, ...snap.data() } as Profile) : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /** Signed-in user who has chosen a username. Redirects otherwise. */
 export async function requireProfile() {
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
-  if (!viewer.profile?.username) redirect("/onboarding");
-  return viewer as typeof viewer & {
-    profile: Profile & { username: string };
-  };
+  if (!viewer.profile) redirect("/onboarding");
+  return { user: viewer.user, profile: viewer.profile };
 }
