@@ -27,6 +27,33 @@ body {
   background: color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
+/* A real-book look: spine hinge, gloss, page edge and a grounded shadow. */
+.book {
+  border-radius: 2px 5px 5px 2px;
+  box-shadow:
+    0 1px 1px rgba(31, 42, 68, 0.18),
+    3px 5px 10px -2px rgba(31, 42, 68, 0.3);
+}
+.book::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.28) 0, rgba(0,0,0,.08) 2.5%, rgba(255,255,255,.28) 4%, rgba(255,255,255,0) 7%),
+    linear-gradient(135deg, rgba(255,255,255,.16) 0, rgba(255,255,255,0) 45%),
+    linear-gradient(270deg, rgba(0,0,0,.14) 0, rgba(0,0,0,0) 3%);
+}
+/* The ledge books stand on. */
+.ledge {
+  margin: -1px -0.5rem 0;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #d8cdb6 0%, #e9e1cf 55%, #cfc3a9 100%);
+  box-shadow: 0 3px 5px -2px rgba(31, 42, 68, 0.25);
+}
+
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50;

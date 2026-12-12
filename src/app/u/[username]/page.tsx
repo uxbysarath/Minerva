@@ -113,11 +113,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function CoverGrid({ items }: { items: ShelfItem[] }) {
   return (
-    <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5 md:grid-cols-6">
+    <ul className="grid grid-cols-3 gap-x-5 gap-y-8 sm:grid-cols-5 md:grid-cols-6">
       {items.map((i) => (
         <li key={i.id}>
           <Cover url={i.book.cover_url} title={i.book.title} />
-          <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
+          <div className="ledge" />
+          <p className="mt-3 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
         </li>
       ))}
     </ul>

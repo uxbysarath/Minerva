@@ -11,6 +11,19 @@ function hires(url: string) {
   return url;
 }
 
+const SPINES = ["#1f2a44", "#7a3b2e", "#2f5d50", "#8f5d0c", "#4a3f6b", "#3b5b7a", "#6b2f45"];
+function spineColor(title: string) {
+  let h = 0;
+  for (const ch of title) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return SPINES[h % SPINES.length];
+}
+
+const BOX = 2 / 3; // the slot every cover sits in; books stand on its bottom edge
+
+/**
+ * A book, not a thumbnail: the cover keeps its real proportions (never cropped),
+ * stands on the bottom of its slot, and gets a spine hinge, page-edge highlight and shadow.
+ */
 export default function Cover({
   url,
   title,
@@ -26,27 +39,40 @@ export default function Cover({
   small?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  const [ratio, setRatio] = useState<number | null>(null);
   const src = url && !small ? hires(url) : url;
+  const showImage = Boolean(src) && !failed;
+
+  // Wider-than-slot covers fill the width; taller ones fill the height. Never crop.
+  const r = ratio ?? BOX;
+  const fit = r >= BOX ? { width: "100%", aspectRatio: String(r) } : { height: "100%", aspectRatio: String(r) };
+
   return (
-    <div
-      className={`relative aspect-[2/3] overflow-hidden rounded-md bg-card shadow-[0_1px_2px_rgba(31,42,68,0.12)] ${className}`}
-    >
-      <div className="absolute inset-0 flex items-center justify-center p-2 text-center font-serif text-xs leading-snug text-muted">
-        {title}
+    <div className={`relative flex aspect-[2/3] items-end justify-center ${className}`}>
+      <div
+        className="book relative overflow-hidden"
+        style={showImage ? fit : { width: "100%", height: "100%", background: spineColor(title) }}
+      >
+        {showImage ? (
+          <img
+            src={src ?? undefined}
+            alt={title}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            onLoad={(e) => {
+              const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+              if (w && h) setRatio(w / h);
+            }}
+            onError={() => setFailed(true)}
+            className="block h-full w-full"
+            referrerPolicy="no-referrer"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center p-[12%] text-center font-serif text-[0.8em] leading-snug text-paper/90">
+            {title}
+          </div>
+        )}
       </div>
-      {url && !failed && (
-        <img
-          src={src ?? undefined}
-          alt={title}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          width={180}
-          height={270}
-          onError={() => setFailed(true)}
-          className="absolute inset-0 h-full w-full bg-card object-cover"
-          referrerPolicy="no-referrer"
-        />
-      )}
     </div>
   );
 }

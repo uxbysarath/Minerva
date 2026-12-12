@@ -101,7 +101,7 @@ export default function Shelves({
         {shown.length === 0 ? (
           <Empty shelf={shelf} total={items.length} />
         ) : view === "grid" ? (
-          <ul className="mt-6 grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-4 md:grid-cols-5">
+          <ul className="mt-6 grid grid-cols-3 gap-x-5 gap-y-9 sm:grid-cols-4 md:grid-cols-5">
             {shown.map((i, idx) => (
               <li key={i.id}>
                 <Link href={`/book/${i.id}`} className="group block">
@@ -109,9 +109,10 @@ export default function Shelves({
                     url={i.book.cover_url}
                     title={i.book.title}
                     priority={idx < 6}
-                    className="transition group-hover:-translate-y-0.5"
+                    className="transition duration-200 group-hover:-translate-y-1.5 group-hover:[&>.book]:shadow-[0_1px_1px_rgba(31,42,68,.18),5px_12px_16px_-4px_rgba(31,42,68,.38)]"
                   />
-                  <p className="mt-2 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
+                  <div className="ledge" />
+                  <p className="mt-3 line-clamp-2 font-serif text-sm leading-snug">{i.book.title}</p>
                   <div className="mt-1">
                     <Stars value={i.rating} size={12} />
                   </div>
