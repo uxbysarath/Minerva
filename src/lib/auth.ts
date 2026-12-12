@@ -22,7 +22,9 @@ export async function getViewer(): Promise<Viewer | null> {
       user: { uid: token.uid, email: token.email ?? null, name: (token.name as string) ?? null },
       profile: snap.exists ? ({ id: token.uid, ...snap.data() } as Profile) : null,
     };
-  } catch {
+  } catch (e) {
+    // Don't hide misconfig (bad key, missing Firestore database) as "signed out".
+    console.error("[getViewer] failed:", e instanceof Error ? e.message : e);
     return null;
   }
 }

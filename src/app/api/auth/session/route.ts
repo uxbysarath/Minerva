@@ -18,7 +18,8 @@ export async function POST(request: Request) {
       maxAge: MAX_AGE,
     });
     return res;
-  } catch {
+  } catch (e) {
+    console.error("[session] createSessionCookie failed:", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Invalid token" }, { status: 401 });
   }
 }
