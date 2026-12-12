@@ -5,10 +5,23 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://minerva.presdinworks.in";
+const FALLBACK_SITE = "https://minerva.presdinworks.in";
+
+// A malformed NEXT_PUBLIC_SITE_URL (empty, missing "https://", stray quotes)
+// must never take the whole app down, so fall back instead of throwing.
+function siteUrl(): URL {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/^["']|["']$/g, "");
+  for (const candidate of [raw, raw && `https://${raw}`]) {
+    if (!candidate) continue;
+    try {
+      return new URL(candidate);
+    } catch {}
+  }
+  return new URL(FALLBACK_SITE);
+}
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site),
+  metadataBase: siteUrl(),
   title: { default: "Minerva", template: "%s · Minerva" },
   description:
     "A simple, clean book tracker. Three shelves, one public page, nothing else.",
