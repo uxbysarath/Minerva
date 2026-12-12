@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://books.presdinworks.in";
+const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://minerva.presdinworks.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),

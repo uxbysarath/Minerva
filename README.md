@@ -41,7 +41,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · Firebase (Auth + Firestore
    | `NEXT_PUBLIC_FIREBASE_*` | Web app config (public) |
    | `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Server only. Service account credentials. |
    | `ANTHROPIC_API_KEY` | Server only. Powers suggestions (Claude Haiku 5.5) for users without their own key. |
-   | `NEXT_PUBLIC_SITE_URL` | e.g. `https://books.presdinworks.in` |
+   | `NEXT_PUBLIC_SITE_URL` | e.g. `https://minerva.presdinworks.in` |
 4. **Run**
    ```bash
    npm run dev
@@ -51,7 +51,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS · Firebase (Auth + Firestore
 
 1. Import the GitHub repo in Vercel.
 2. Add the environment variables above.
-3. Deploy, then add your domain (e.g. `books.presdinworks.in`) and add it to Firebase Authentication's authorized domains.
+3. Deploy, then add your domain (e.g. `minerva.presdinworks.in`) and add it to Firebase Authentication's authorized domains.
 
 ## Notes
 
