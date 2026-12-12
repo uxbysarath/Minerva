@@ -8,7 +8,7 @@ import { filterSuggestions, type Suggestion } from "@/lib/suggest";
 export const maxDuration = 60;
 
 const DAILY_LIMIT = 5;
-const MODEL = "claude-opus-5-5";
+const MODEL = "claude-haiku-5-5";
 
 const SCHEMA = {
   type: "object",
