@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminAuth, db, isConfigured } from "@/lib/firebase/admin";
@@ -11,7 +12,7 @@ export type Viewer = {
 };
 
 /** Current user + profile, or null when signed out. */
-export async function getViewer(): Promise<Viewer | null> {
+export const getViewer = cache(async (): Promise<Viewer | null> => {
   const store = await cookies(); // opts the route into dynamic rendering
   const cookie = store.get(SESSION_COOKIE)?.value;
   if (!cookie || !isConfigured()) return null;
@@ -27,7 +28,7 @@ export async function getViewer(): Promise<Viewer | null> {
     console.error("[getViewer] failed:", e instanceof Error ? e.message : e);
     return null;
   }
-}
+});
 
 /** Signed-in user who has chosen a username. Redirects otherwise. */
 export async function requireProfile() {
