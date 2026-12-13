@@ -26,8 +26,8 @@ export default async function SettingsPage({
   return (
     <>
       <Header signedIn username={profile.username} />
-      <main className="mx-auto max-w-6xl space-y-12 px-5 pb-24 pt-6 [&>*]:max-w-xl">
-        <h1 className="font-serif text-3xl">Settings</h1>
+      <main className="mx-auto max-w-6xl space-y-12 px-5 pb-24 pt-10 [&>*]:max-w-xl">
+        <h1 className="t-display text-[2.4rem] sm:text-5xl">Settings</h1>
         {msg && MESSAGES[msg] && (
           <p className="rounded-xl bg-card px-4 py-2.5 text-sm" role="status">
             {MESSAGES[msg]}
@@ -35,7 +35,7 @@ export default async function SettingsPage({
         )}
 
         <section>
-          <h2 className="font-serif text-xl">Profile</h2>
+          <h2 className="t-display text-2xl">Profile</h2>
           <form action={updateSettings} className="mt-4 space-y-4">
             <div>
               <label className="label" htmlFor="username">Username</label>
@@ -81,7 +81,7 @@ export default async function SettingsPage({
         </section>
 
         <section id="import" className="scroll-mt-6">
-          <h2 className="font-serif text-xl">Import from Goodreads</h2>
+          <h2 className="t-display text-2xl">Import from Goodreads</h2>
           <p className="mt-1 text-sm text-muted">
             On Goodreads, go to My Books → Import and export → Export Library, then upload the CSV here.
             Books already on your shelves are skipped.

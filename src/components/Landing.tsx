@@ -34,7 +34,7 @@ export default function Landing() {
         {/* 1 · Hero */}
         <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:py-10">
           <div>
-            <h1 className="rise font-serif text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-7xl" style={{ ["--d" as string]: "0ms" }}>
+            <h1 className="rise t-display text-[2.75rem] sm:text-6xl lg:text-7xl" style={{ ["--d" as string]: "0ms" }}>
               A reading list
               <br />
               worth sharing.
@@ -69,7 +69,7 @@ export default function Landing() {
         {/* 2 · Shelves */}
         <section className="border-t border-line bg-card/50">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
-            <h2 className="font-serif text-4xl sm:text-5xl">Three shelves. That is all.</h2>
+            <h2 className="t-display text-4xl sm:text-5xl">Three shelves. That is all.</h2>
             <div className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
               {SHELVES.map((s) => (
                 <div key={s.status} className="group">
@@ -107,7 +107,7 @@ export default function Landing() {
         <section id="share" className="bg-ink text-white">
           <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 sm:py-28 lg:grid-cols-[0.8fr_1.2fr]">
             <div>
-              <h2 className="font-serif text-4xl sm:text-5xl">Share it like a story.</h2>
+              <h2 className="t-display text-4xl sm:text-5xl">Share it like a story.</h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-white/80">
                 Pick a vibe, a colour and a line. Minerva draws the card, you post it.
               </p>
@@ -129,7 +129,7 @@ export default function Landing() {
 
         {/* 4 · Close */}
         <section className="mx-auto max-w-6xl px-5 py-24 text-center sm:py-32">
-          <h2 className="font-serif text-4xl sm:text-6xl">Keep your own shelf.</h2>
+          <h2 className="t-display text-4xl sm:text-6xl">Keep your own shelf.</h2>
           <p className="mx-auto mt-5 max-w-md text-lg text-muted">Free, open source, and yours to share.</p>
           <Link href="/login" className="btn mt-9 !px-8 !py-3.5 !text-lg">
             Start your shelf

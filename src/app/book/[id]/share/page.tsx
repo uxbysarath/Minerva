@@ -22,7 +22,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
         <Link href={`/book/${item.id}`} className="btn-quiet -ml-4">
           ← Back to the book
         </Link>
-        <h1 className="mt-4 font-serif text-3xl sm:text-5xl">Share “{item.book.title}”</h1>
+        <h1 className="t-display mt-4 text-[2.2rem] sm:text-5xl">Share “{item.book.title}”</h1>
         <p className="mt-2 max-w-2xl text-lg text-muted">
           Make a story card for Instagram, WhatsApp or anywhere else. Recommend it, brag about it, or just say you’re reading it.
         </p>

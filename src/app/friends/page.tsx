@@ -23,7 +23,7 @@ export default async function FriendsPage() {
       <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:pt-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-serif text-3xl sm:text-5xl">Your reading friends</h1>
+            <h1 className="t-display text-[2.4rem] sm:text-6xl">Friends</h1>
             <p className="mt-2 text-lg text-muted">Find people, follow them, and see what is on their shelves.</p>
           </div>
           <ShareLink username={profile.username} />

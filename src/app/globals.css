@@ -121,10 +121,10 @@ body {
 /* The plank books stand on. */
 .ledge {
   margin: -1px -0.75rem 0;
-  height: 0.8rem;
+  height: 0.55rem;
   border-radius: 3px;
-  background: linear-gradient(180deg, #d2ae78 0%, #bb9159 55%, #a47a46 100%);
-  box-shadow: 0 5px 7px -3px rgba(60, 40, 10, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, #dcc8a2 0%, #cdb48a 100%);
+  box-shadow: 0 5px 8px -4px rgba(60, 40, 10, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 /* Books slide in along the shelf, one after another. */
 @keyframes book-in {

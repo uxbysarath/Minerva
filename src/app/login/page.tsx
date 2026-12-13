@@ -19,8 +19,8 @@ export default async function LoginPage({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon.svg" alt="Minerva" width={72} height={72} />
       </Link>
-      <h1 className="text-center font-serif text-3xl">Welcome to Minerva</h1>
-      <p className="mt-2 text-center text-sm text-muted">
+      <h1 className="t-display text-center text-4xl">Welcome to Minerva</h1>
+      <p className="mt-3 text-center text-lg text-muted">
         Sign in to start your shelves.
       </p>
       {error && (
