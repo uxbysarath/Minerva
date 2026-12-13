@@ -4,12 +4,14 @@ import Cover from "@/components/Cover";
 import Stars from "@/components/Stars";
 import StarInput from "@/components/StarInput";
 import StatusIcon from "@/components/StatusIcon";
+import ShareSheet from "@/components/ShareSheet";
+import type { StudioProps } from "@/app/book/[id]/share/ShareStudio";
 import { moveShelf, removeItem, saveItem } from "@/app/actions";
 import { hires } from "@/lib/coverUrl";
 import { STATUSES, STATUS_LABEL, type ShelfItem } from "@/lib/types";
 
 /** Your copy of a book: where it sits, your rating and note, then where to find it. */
-export default function BookDetail({ item, saved }: { item: ShelfItem; saved?: boolean }) {
+export default function BookDetail({ item, saved, share }: { item: ShelfItem; saved?: boolean; share: StudioProps }) {
   const b = item.book;
   const wash = b.cover_url ? hires(b.cover_url) : null;
   const meta = [b.published_year, b.page_count ? `${b.page_count} pages` : null].filter(Boolean).join(" · ");
@@ -31,7 +33,7 @@ export default function BookDetail({ item, saved }: { item: ShelfItem; saved?: b
             Shelves
           </Link>
           <div className="mt-6 grid items-center gap-8 sm:grid-cols-[minmax(0,16rem)_1fr] sm:gap-12">
-            <Cover url={b.cover_url} title={b.title} natural priority className="book-open mx-auto w-44 sm:w-full" />
+            <Cover url={b.cover_url} isbn={b.isbn} title={b.title} natural priority className="book-open mx-auto w-44 sm:w-full" />
             <div className="min-w-0 text-center sm:text-left">
               <h1 className="t-display break-words text-[2.2rem] sm:text-5xl">{b.title}</h1>
               <p className="mt-3 text-xl text-ink/70">{b.authors.join(", ")}</p>
@@ -41,12 +43,7 @@ export default function BookDetail({ item, saved }: { item: ShelfItem; saved?: b
                   <Stars value={item.rating} size={24} />
                 </div>
               ) : null}
-              <Link href={`/book/${item.id}/share`} className="btn mt-6 !px-7">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M12 15V3M7.500 7.500 12 3l4.500 4.500M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-                </svg>
-                Share this book
-              </Link>
+              <ShareSheet {...share} />
             </div>
           </div>
         </div>

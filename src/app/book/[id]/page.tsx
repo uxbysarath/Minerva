@@ -3,6 +3,7 @@ import { requireProfile } from "@/lib/auth";
 import Header from "@/components/Header";
 import BookDetail from "@/components/BookDetail";
 import { getItem } from "@/lib/data";
+import { bookKey, defaultMood, defaultTheme } from "@/lib/share";
 
 export const metadata = { title: "Book" };
 
@@ -23,7 +24,21 @@ export default async function BookPage({
   return (
     <>
       <Header signedIn username={profile.username} />
-      <BookDetail item={item} saved={Boolean(saved)} />
+      <BookDetail
+        item={item}
+        saved={Boolean(saved)}
+        share={{
+          id: item.id,
+          title: item.book.title,
+          note: item.note,
+          hasRating: !!item.rating,
+          username: profile.username,
+          publicKey: bookKey(item.id, user.uid),
+          isPublic: profile.is_public,
+          initialMood: defaultMood(item.status, item.rating),
+          initialTheme: defaultTheme(item.book.title),
+        }}
+      />
     </>
   );
 }

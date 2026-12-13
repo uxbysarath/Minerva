@@ -90,7 +90,7 @@ export default function AddSearch() {
           return (
             <li key={key(b)} className="grid grid-cols-[6.5rem_1fr] gap-x-5 gap-y-4 rounded-3xl border border-line bg-white p-4 sm:grid-cols-[7.5rem_1fr] sm:p-5">
               <a href={href} {...linkProps} className="group block" aria-label={`${b.title}${ext ? " (opens details in a new tab)" : ""}`}>
-                <Cover url={b.cover_url} title={b.title} natural className="w-full" />
+                <Cover url={b.cover_url} isbn={b.isbn} title={b.title} natural className="w-full" />
               </a>
               <div className="min-w-0 self-center">
                 <h2 className="font-serif text-xl leading-snug sm:text-2xl">

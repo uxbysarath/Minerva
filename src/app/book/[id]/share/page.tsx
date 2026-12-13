@@ -18,15 +18,12 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <Header signedIn username={profile.username} />
-      <main className="mx-auto max-w-6xl px-5 pb-24 pt-4">
+      <main className="mx-auto max-w-md px-5 pb-24 pt-4">
         <Link href={`/book/${item.id}`} className="btn-quiet -ml-4">
           ← Back to the book
         </Link>
-        <h1 className="t-display mt-4 text-[2.2rem] sm:text-5xl">Share “{item.book.title}”</h1>
-        <p className="mt-2 max-w-2xl text-lg text-muted">
-          Make a story card for Instagram, WhatsApp or anywhere else. Recommend it, brag about it, or just say you’re reading it.
-        </p>
-        <div className="mt-10">
+        <h1 className="t-display mt-4 text-[2.2rem]">Share “{item.book.title}”</h1>
+        <div className="mt-8 rounded-[2rem] bg-ink p-5 sm:p-7">
           <ShareStudio
             id={item.id}
             title={item.book.title}

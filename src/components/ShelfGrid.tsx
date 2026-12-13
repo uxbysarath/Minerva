@@ -22,7 +22,7 @@ export default function ShelfGrid<T extends ShelfItem = ShelfItem>({
       {items.map((i, idx) => {
         const body = (
           <>
-            <Cover url={i.book.cover_url} title={i.book.title} priority={idx < eager} />
+            <Cover url={i.book.cover_url} isbn={i.book.isbn} title={i.book.title} priority={idx < eager} />
             <p className="mt-3.5 line-clamp-2 font-serif text-base leading-snug">{i.book.title}</p>
             <p className="mt-0.5 truncate text-sm text-muted">{caption ? caption(i) : i.book.authors.join(", ")}</p>
             {i.rating ? (

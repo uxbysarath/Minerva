@@ -34,7 +34,7 @@ export default function SharedBookView({
             </div>
           )}
           <div className="relative mx-auto grid max-w-5xl items-center gap-10 px-5 pb-16 pt-10 sm:grid-cols-[minmax(0,19rem)_1fr] sm:gap-14 sm:pb-24 sm:pt-16">
-            <Cover url={item.book.cover_url} title={item.book.title} natural priority className="book-open mx-auto w-52 sm:w-full" />
+            <Cover url={item.book.cover_url} isbn={item.book.isbn} title={item.book.title} natural priority className="book-open mx-auto w-52 sm:w-full" />
             <div className="min-w-0 text-center sm:text-left">
               <p className="inline-flex rounded-full bg-accent px-4 py-2 text-[13px] font-bold uppercase tracking-[0.14em] text-ink">
                 {MOODS[mood].chip}
