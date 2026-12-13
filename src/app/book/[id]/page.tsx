@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BookLinks from "@/components/BookLinks";
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import Header from "@/components/Header";
@@ -87,7 +88,11 @@ export default async function BookPage({
           })}
         </div>
 
-        <form action={saveItem.bind(null, item.id)} className="mt-8 space-y-6">
+        <div className="mt-10">
+          <BookLinks book={b} />
+        </div>
+
+        <form action={saveItem.bind(null, item.id)} className="mt-10 space-y-6">
           <input type="hidden" name="status" value={item.status} />
           <div>
             <span className="label">Your rating</span>

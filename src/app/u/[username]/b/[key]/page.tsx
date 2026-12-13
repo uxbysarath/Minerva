@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BookLinks from "@/components/BookLinks";
 import Cover from "@/components/Cover";
 import Stars from "@/components/Stars";
 import PublicHeader from "@/components/PublicHeader";
@@ -68,6 +69,9 @@ export default async function SharedBookPage({ params, searchParams }: Props) {
               <ProfileFollow username={profile.username} />
             </div>
           </div>
+        </div>
+        <div className="mt-12">
+          <BookLinks book={item.book} />
         </div>
         <div className="mt-14 rounded-2xl border-2 border-dashed border-ink/20 p-6 text-center">
           <p className="font-serif text-2xl">Keep your own shelf</p>
