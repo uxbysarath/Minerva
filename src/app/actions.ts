@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getViewer, requireProfile } from "@/lib/auth";
 import { db } from "@/lib/firebase/admin";
 import { getItem, listItems } from "@/lib/data";
+import { bestCover } from "@/lib/bestCover";
 import { SESSION_COOKIE } from "@/lib/session";
 import {
   USERNAME_RE,
@@ -106,12 +107,13 @@ export async function addBook(book: BookData, status: Status = "want") {
   if (!book?.title || !book.source || !book.source_id || !isStatus(status))
     return { ok: false as const, error: "Invalid book" };
 
+  const cover = await bestCover(book as BookData).catch(() => book.cover_url ?? null);
   const snapshot: BookData = {
     source: book.source,
     source_id: String(book.source_id).slice(0, 150),
     title: book.title.slice(0, 500),
     authors: (book.authors ?? []).slice(0, 10).map((a) => String(a).slice(0, 200)),
-    cover_url: book.cover_url ?? null,
+    cover_url: cover ?? book.cover_url ?? null,
     isbn: book.isbn ?? null,
     page_count: book.page_count ?? null,
     published_year: book.published_year ?? null,
@@ -255,3 +257,21 @@ export async function importBatch(rows: ImportRow[]): Promise<ImportResult> {
   return result;
 }
 
+
+
+/** Re-pick the sharpest cover for books already on the shelves, a small batch at a time. */
+export async function sharpenCovers() {
+  const { user } = await requireProfile();
+  const items = (await listItems(user.uid)) as (Awaited<ReturnType<typeof listItems>>[number] & { cover_hd?: boolean })[];
+  const todo = items.filter((i) => !i.cover_hd);
+  const batch = todo.slice(0, 12);
+  await Promise.all(
+    batch.map(async (i) => {
+      const url = await bestCover(i.book).catch(() => i.book.cover_url);
+      const ref = db().doc(`shelfItems/${i.id}`);
+      await ref.update(url && url !== i.book.cover_url ? { "book.cover_url": url, cover_hd: true } : { cover_hd: true });
+    }),
+  );
+  revalidatePath("/");
+  return { remaining: Math.max(0, todo.length - batch.length), total: items.length };
+}

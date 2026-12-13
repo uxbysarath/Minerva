@@ -1,6 +1,7 @@
 import { requireProfile } from "@/lib/auth";
 import { signOut, updateSettings } from "@/app/actions";
 import ImportForm from "./ImportForm";
+import SharpenCovers from "./SharpenCovers";
 
 export const metadata = { title: "Settings" };
 
@@ -85,6 +86,14 @@ export default async function SettingsPage({
             Books already on your shelves are skipped.
           </p>
           <ImportForm />
+        </section>
+
+        <section>
+          <h2 className="t-display text-2xl">Covers</h2>
+          <p className="mt-1 text-base text-muted">
+            Looks for the largest real cover for each book on your shelves and saves it. New books get this automatically.
+          </p>
+          <SharpenCovers />
         </section>
 
         <section className="border-t border-line pt-6">
