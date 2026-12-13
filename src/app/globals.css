@@ -167,7 +167,7 @@ body {
 /* Leave room for the phone tab bar so it never covers content. */
 @media (max-width: 767px) {
   body:has(.mobile-tabbar) {
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
 }
 

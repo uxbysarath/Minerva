@@ -110,42 +110,42 @@ export function DesktopNav({ username }: { username?: string | null }) {
   );
 }
 
-/** Phones: icon tab bar pinned to the bottom, within thumb reach. */
+/** Phones: a floating glass pill pinned above the bottom edge; the current page sits in a darker capsule. */
 export function MobileTabs({ username }: { username?: string | null }) {
   const a = useActive(username);
-  const tab = (on: boolean) =>
-    `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition ${on ? "text-ink" : "text-muted"}`;
-  const pill = (on: boolean) =>
-    `flex h-8 w-14 items-center justify-center rounded-full transition ${on ? "bg-accent/30" : ""}`;
+  const item = (on: boolean) =>
+    `flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-semibold transition active:scale-95 ${
+      on ? "bg-black/35 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]" : "text-white/70 hover:text-white"
+    }`;
   return (
     <nav
       aria-label="Main"
-      className="mobile-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="mobile-tabbar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-md grid-cols-5 gap-1 rounded-full border border-white/15 bg-ink/92 p-1.5 shadow-[0_18px_40px_-12px_rgba(31,42,68,0.7)] backdrop-blur-xl md:hidden"
     >
-      <Link href="/" className={tab(a.shelves)} aria-current={a.shelves ? "page" : undefined}>
-        <span className={pill(a.shelves)}><Icon name="shelves" size={24} /></span>
+      <Link href="/" className={item(a.shelves)} aria-current={a.shelves ? "page" : undefined}>
+        <Icon name="shelves" size={24} />
         Shelves
       </Link>
-      <Link href="/friends" className={tab(a.friends)} aria-current={a.friends ? "page" : undefined}>
-        <span className={pill(a.friends)}><Icon name="people" size={24} /></span>
+      <Link href="/friends" className={item(a.friends)} aria-current={a.friends ? "page" : undefined}>
+        <Icon name="people" size={24} />
         Friends
       </Link>
-      <Link href="/add" className="flex flex-col items-center justify-center text-[11px] font-semibold text-ink" aria-current={a.add ? "page" : undefined}>
-        <span className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-ink shadow-[0_8px_18px_-6px_rgba(143,93,12,0.7)] ring-4 ring-paper active:scale-95">
-          <Icon name="plus" size={26} />
+      <Link href="/add" className={item(a.add)} aria-current={a.add ? "page" : undefined}>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-ink">
+          <Icon name="plus" size={18} />
         </span>
         Add
       </Link>
       {username ? (
-        <Link href={`/u/${username}`} className={tab(a.profile)} aria-current={a.profile ? "page" : undefined}>
-          <span className={pill(a.profile)}><Icon name="user" size={24} /></span>
+        <Link href={`/u/${username}`} className={item(a.profile)} aria-current={a.profile ? "page" : undefined}>
+          <Icon name="user" size={24} />
           Profile
         </Link>
       ) : (
         <span />
       )}
-      <Link href="/settings" className={tab(a.settings)} aria-current={a.settings ? "page" : undefined}>
-        <span className={pill(a.settings)}><Icon name="gear" size={24} /></span>
+      <Link href="/settings" className={item(a.settings)} aria-current={a.settings ? "page" : undefined}>
+        <Icon name="gear" size={24} />
         Settings
       </Link>
     </nav>
