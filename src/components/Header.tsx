@@ -29,6 +29,9 @@ export default function Header({
               <Link href="/" className={`${NAV} hidden md:inline`}>
                 Shelves
               </Link>
+              <Link href="/friends" className={`${NAV} hidden sm:inline`}>
+                Friends
+              </Link>
               {username && (
                 <Link href={`/u/${username}`} className={`${NAV} hidden md:inline`}>
                   Public page
@@ -37,7 +40,15 @@ export default function Header({
               <Link href="/settings" className={NAV}>
                 Settings
               </Link>
-              <Link href="/add" aria-label="Search books" className="text-white/80 transition hover:text-white">
+              <Link href="/friends" aria-label="Friends" className="text-white/85 transition hover:text-white sm:hidden">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <circle cx="9" cy="8" r="3.500" />
+                  <path d="M2.500 20c.5-3.500 3-5.500 6.500-5.500s6 2 6.500 5.500" />
+                  <circle cx="17.500" cy="9" r="2.500" />
+                  <path d="M17.500 14c2.500.2 4 1.800 4.500 4.500" />
+                </svg>
+              </Link>
+              <Link href="/add" aria-label="Search books" className="hidden text-white/80 transition hover:text-white sm:inline">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.5-3.5" />

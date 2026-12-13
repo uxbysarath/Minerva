@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ShelfGrid from "@/components/ShelfGrid";
+import { ProfileFollow } from "@/components/FollowButton";
 import { getPublicProfile } from "@/lib/profile";
 
 export const revalidate = 60;
@@ -65,6 +66,9 @@ export default async function PublicProfile({ params }: Props) {
           <p className="mt-2 text-muted">
             @{profile.username} · {read.length} read · {reading.length} reading · {want.length} to read
           </p>
+          <div className="mt-5">
+            <ProfileFollow username={profile.username} />
+          </div>
         </div>
 
         {items.length === 0 && (

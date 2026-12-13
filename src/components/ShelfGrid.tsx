@@ -4,14 +4,17 @@ import Stars from "@/components/Stars";
 import type { ShelfItem } from "@/lib/types";
 
 /** Books standing on a shelf: big covers, a continuous ledge under each row. */
-export default function ShelfGrid({
+export default function ShelfGrid<T extends ShelfItem = ShelfItem>({
   items,
   linkTo,
+  caption,
   eager = 5,
 }: {
-  items: ShelfItem[];
+  items: T[];
   /** Make each book a link (owner views). Public pages leave this off. */
-  linkTo?: (i: ShelfItem) => string;
+  linkTo?: (i: T) => string;
+  /** Small line under the title, e.g. whose book this is. */
+  caption?: (i: T) => string;
   eager?: number;
 }) {
   return (
@@ -23,6 +26,7 @@ export default function ShelfGrid({
             <Cover url={i.book.cover_url} title={i.book.title} priority={idx < eager} />
             <div className="ledge" />
             <p className="mt-3 line-clamp-2 font-serif text-[0.95rem] leading-snug">{i.book.title}</p>
+            {caption && <p className="mt-0.5 text-sm font-medium text-muted">{caption(i)}</p>}
             <div className="mt-1">
               <Stars value={i.rating} size={13} />
             </div>

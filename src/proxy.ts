@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/session";
 
-const PROTECTED = ["/add", "/book", "/settings", "/suggest", "/onboarding"];
+const PROTECTED = ["/add", "/book", "/settings", "/suggest", "/onboarding", "/friends"];
 
 /** Cheap gate: bounce visitors with no session cookie. Pages verify the cookie for real. */
 export function proxy(request: NextRequest) {
@@ -17,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/add/:path*", "/book/:path*", "/settings/:path*", "/suggest/:path*", "/onboarding/:path*"],
+  matcher: ["/add/:path*", "/book/:path*", "/settings/:path*", "/suggest/:path*", "/onboarding/:path*", "/friends/:path*"],
 };
