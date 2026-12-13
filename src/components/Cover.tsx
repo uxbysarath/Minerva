@@ -61,7 +61,7 @@ export default function Cover({
       ref={ref}
       onLoad={(e) => measure(e.currentTarget)}
       onError={() => setFailed(true)}
-      className={natural ? "block h-auto w-full" : "block h-full w-full"}
+      className={natural ? "block h-auto w-full" : "block h-full w-full object-cover"}
       referrerPolicy="no-referrer"
     />
   );
@@ -84,12 +84,18 @@ export default function Cover({
 
   // Wider-than-slot covers fill the width; taller ones fill the height. Never crop.
   const r = ratio ?? BOX;
-  const fit =
-    r >= BOX ? { width: "100%", aspectRatio: String(r) } : { height: "100%", aspectRatio: String(r) };
+  // Typical trade covers (0.6-0.72) fill the slot, so a row of them lines up like a poster wall
+  // (at most ~5% is trimmed). Odd shapes keep their real proportions.
+  const typical = r >= 0.6 && r <= 0.72;
+  const fit = typical
+    ? { width: "100%", height: "100%" }
+    : r >= BOX
+      ? { width: "100%", aspectRatio: String(r) }
+      : { height: "100%", aspectRatio: String(r) };
 
   return (
     <div
-      className={`relative flex aspect-[2/3] items-end justify-center ${className}`}
+      className={`relative flex aspect-[2/3] items-start justify-center ${className}`}
       style={{ perspective: "900px" }}
     >
       <div

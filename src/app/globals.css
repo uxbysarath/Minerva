@@ -29,9 +29,6 @@
   outline-offset: 3px;
   border-radius: 6px;
 }
-header :focus-visible {
-  outline-color: #fff;
-}
 
 @keyframes shimmer {
   from { background-position: 200% 0; }
@@ -49,7 +46,10 @@ header :focus-visible {
 
 html {
   background: var(--color-paper);
+  -webkit-tap-highlight-color: rgba(232, 163, 61, 0.25);
 }
+/* No double-tap-zoom delay on controls. */
+a, button, summary, label, input, select, textarea { touch-action: manipulation; }
 
 body {
   background: var(--color-paper);
@@ -128,7 +128,7 @@ body {
 }
 /* Books slide in along the shelf, one after another. */
 @keyframes book-in {
-  from { opacity: 0; transform: translateX(56px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
 .shelf-item {
@@ -147,6 +147,16 @@ body {
 }
 
 @layer components {
+  /* Display type: Lora, tight tracking, balanced lines (one scale for every page). */
+  .t-display { font-family: var(--font-serif); letter-spacing: -0.025em; line-height: 1.04; text-wrap: balance; }
+  .t-eyebrow { @apply text-[13px] font-semibold uppercase tracking-[0.14em] text-muted; }
+  /* Filter pill: the one control shape for tabs, moods and filters. */
+  .chip {
+    @apply inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-card px-4 text-[15px] font-semibold text-ink/80 transition hover:bg-[#ebe5d8] hover:text-ink active:scale-[0.97];
+  }
+  .chip[aria-pressed="true"], .chip[aria-current="page"] { @apply bg-ink text-white hover:bg-ink; }
+  .chip-n { @apply text-[13px] font-bold tabular-nums text-muted; }
+  .chip[aria-pressed="true"] .chip-n, .chip[aria-current="page"] .chip-n { @apply text-accent; }
   .btn {
     @apply cursor-pointer inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-base font-semibold text-paper transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50;
   }

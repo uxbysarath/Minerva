@@ -51,81 +51,62 @@ export default function Shelves({
     sync(shelf, v);
   };
 
+  const total = items.length;
   return (
     <>
-        <nav className="grid grid-cols-3 border-b border-line" aria-label="Shelves">
-          {STATUSES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setShelf(s)}
-              aria-current={s === shelf ? "page" : undefined}
-              className={`-mb-px flex flex-col items-center gap-1 border-b-[3px] px-1 pb-3 pt-3 transition sm:flex-row sm:justify-center sm:gap-2.5 sm:pb-3.5 sm:pt-4 ${
-                s === shelf
-                  ? "border-accent text-ink"
-                  : "border-transparent text-muted hover:text-ink"
-              }`}
-            >
-              <span className="relative">
-                <StatusIcon status={s} size={26} color={s === shelf ? STATUS_COLOR[s] : undefined} />
-                <span className="absolute -right-3.5 -top-2 min-w-[1.25rem] rounded-full bg-ink px-1.5 text-center text-[11px] font-bold leading-5 text-white">
-                  {counts[s]}
-                </span>
-              </span>
-              <span className="whitespace-nowrap text-[13px] font-semibold leading-tight sm:text-base">{STATUS_LABEL[s]}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <p className="font-serif text-xl sm:text-2xl">
-            {STATUS_LABEL[shelf]}
+      <div className="flex items-end justify-between gap-4 pt-8 sm:pt-12">
+        <div className="min-w-0">
+          <h1 className="t-display text-[2.6rem] sm:text-6xl">Shelves</h1>
+          <p className="mt-2 text-lg text-muted">
+            {total === 0 ? "Nothing here yet" : `${total} ${total === 1 ? "book" : "books"}`}
+            {counts.reading > 0 && ` · ${counts.reading} reading now`}
           </p>
-          <div className="inline-flex rounded-xl border border-line bg-white/70 p-1" role="group" aria-label="View">
-            {(["grid", "list"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setView(v)}
-                aria-pressed={view === v}
-                aria-label={v === "grid" ? "Shelf view" : "List view"}
-                title={v === "grid" ? "Shelf view" : "List view"}
-                className={`flex h-11 w-12 items-center justify-center rounded-lg transition ${
-                  view === v ? "bg-ink text-white" : "text-muted hover:bg-card hover:text-ink"
-                }`}
-              >
-                {v === "grid" ? (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <rect x="3.500" y="3.500" width="7" height="7" rx="1.500" />
-                    <rect x="13.500" y="3.500" width="7" height="7" rx="1.500" />
-                    <rect x="3.500" y="13.500" width="7" height="7" rx="1.500" />
-                    <rect x="13.500" y="13.500" width="7" height="7" rx="1.500" />
-                  </svg>
-                ) : (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                    <path d="M8.500 6h12M8.500 12h12M8.500 18h12" />
-                    <circle cx="4.200" cy="6" r="0.600" />
-                    <circle cx="4.200" cy="12" r="0.600" />
-                    <circle cx="4.200" cy="18" r="0.600" />
-                  </svg>
-                )}
-              </button>
-            ))}
-          </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setView(view === "grid" ? "list" : "grid")}
+          aria-label={view === "grid" ? "Switch to list view" : "Switch to shelf view"}
+          title={view === "grid" ? "List view" : "Shelf view"}
+          className="mb-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card text-ink transition hover:bg-[#ebe5d8] active:scale-95"
+        >
+          {view === "grid" ? (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <path d="M8.500 6h12M8.500 12h12M8.500 18h12" />
+              <circle cx="4.200" cy="6" r="0.700" />
+              <circle cx="4.200" cy="12" r="0.700" />
+              <circle cx="4.200" cy="18" r="0.700" />
+            </svg>
+          ) : (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+              <rect x="3.500" y="3.500" width="7" height="7" rx="1.500" />
+              <rect x="13.500" y="3.500" width="7" height="7" rx="1.500" />
+              <rect x="3.500" y="13.500" width="7" height="7" rx="1.500" />
+              <rect x="13.500" y="13.500" width="7" height="7" rx="1.500" />
+            </svg>
+          )}
+        </button>
+      </div>
 
+      <div className="-mx-5 mt-6 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Shelf">
+        {STATUSES.map((s) => (
+          <button key={s} type="button" onClick={() => setShelf(s)} aria-pressed={s === shelf} className="chip">
+            {STATUS_LABEL[s]}
+            <span className="chip-n">{counts[s]}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-8" key={shelf + view}>
         {shown.length === 0 ? (
           <Empty shelf={shelf} total={items.length} />
         ) : view === "grid" ? (
-          <div className="mt-6">
-            <ShelfGrid key={shelf} items={shown} linkTo={(i) => `/book/${i.id}`} />
-          </div>
+          <ShelfGrid items={shown} linkTo={(i) => `/book/${i.id}`} />
         ) : (
-          <ul className="mt-2 divide-y divide-line">
+          <ul className="divide-y divide-line">
             {shown.map((i) => (
               <li key={i.id} className="flex items-center gap-4 py-4">
                 <Link href={`/book/${i.id}`} className="shrink-0">
-                  <Cover url={i.book.cover_url} title={i.book.title} small className="w-12" />
+                  <Cover url={i.book.cover_url} title={i.book.title} small className="w-14" />
                 </Link>
                 <Link href={`/book/${i.id}`} className="min-w-0 flex-1">
                   <p className="truncate font-serif text-base">{i.book.title}</p>
@@ -141,6 +122,7 @@ export default function Shelves({
             ))}
           </ul>
         )}
+      </div>
     </>
   );
 }
@@ -148,12 +130,13 @@ export default function Shelves({
 function Empty({ shelf, total }: { shelf: Status; total: number }) {
   return (
     <div className="mt-16 flex flex-col items-center text-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon.svg" alt="" width={72} height={72} className="opacity-40" />
-      <p className="mt-4 font-serif text-xl">
+      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-card">
+        <StatusIcon status={shelf} size={36} color={STATUS_COLOR[shelf]} />
+      </span>
+      <p className="t-display mt-5 text-2xl">
         {total === 0 ? "Your shelves are empty" : `Nothing in “${STATUS_LABEL[shelf]}” yet`}
       </p>
-      <p className="mt-1 max-w-xs text-sm text-muted">
+      <p className="mt-2 max-w-xs text-base text-muted">
         Search for a book and add it in a tap, or bring your Goodreads library over.
       </p>
       <div className="mt-5 flex gap-2">

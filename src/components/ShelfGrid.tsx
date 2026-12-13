@@ -3,7 +3,7 @@ import Cover from "@/components/Cover";
 import Stars from "@/components/Stars";
 import type { ShelfItem } from "@/lib/types";
 
-/** Books standing on a shelf: big covers, a continuous ledge under each row. */
+/** A poster wall: big covers, quiet captions. */
 export default function ShelfGrid<T extends ShelfItem = ShelfItem>({
   items,
   linkTo,
@@ -18,22 +18,22 @@ export default function ShelfGrid<T extends ShelfItem = ShelfItem>({
   eager?: number;
 }) {
   return (
-    <div className="bookcase">
-    <ul className="-mx-3 grid grid-cols-2 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-5">
       {items.map((i, idx) => {
         const body = (
           <>
             <Cover url={i.book.cover_url} title={i.book.title} priority={idx < eager} />
-            <div className="ledge" />
-            <p className="mt-3 line-clamp-2 font-serif text-[0.95rem] leading-snug">{i.book.title}</p>
-            {caption && <p className="mt-0.5 text-sm font-medium text-muted">{caption(i)}</p>}
-            <div className="mt-1">
-              <Stars value={i.rating} size={13} />
-            </div>
+            <p className="mt-3.5 line-clamp-2 font-serif text-base leading-snug">{i.book.title}</p>
+            <p className="mt-0.5 truncate text-sm text-muted">{caption ? caption(i) : i.book.authors.join(", ")}</p>
+            {i.rating ? (
+              <div className="mt-1.5">
+                <Stars value={i.rating} size={13} />
+              </div>
+            ) : null}
           </>
         );
         return (
-          <li key={i.id} className="shelf-item px-3" style={{ animationDelay: `${Math.min(idx, 12) * 70}ms` }}>
+          <li key={i.id} className="shelf-item min-w-0" style={{ animationDelay: `${Math.min(idx, 12) * 60}ms` }}>
             {linkTo ? (
               <Link href={linkTo(i)} className="group block">
                 {body}
@@ -45,6 +45,5 @@ export default function ShelfGrid<T extends ShelfItem = ShelfItem>({
         );
       })}
     </ul>
-    </div>
   );
 }

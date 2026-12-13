@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ShelfGrid from "@/components/ShelfGrid";
-import PublicHeader from "@/components/PublicHeader";
-import { ProfileFollow } from "@/components/FollowButton";
+import ProfileView from "@/components/ProfileView";
 import { getPublicProfile } from "@/lib/profile";
 
 export const revalidate = 60;
@@ -36,57 +34,5 @@ export default async function PublicProfile({ params }: Props) {
   const { username } = await params;
   const data = await getPublicProfile(username);
   if (!data) notFound();
-  const { profile, items } = data;
-  const by = (s: string) => items.filter((i) => i.status === s);
-  const reading = by("reading");
-  const want = by("want");
-  const read = by("read").sort((a, b) => (b.finished_at ?? "").localeCompare(a.finished_at ?? ""));
-
-  return (
-    <>
-      <PublicHeader />
-      <main className="mx-auto max-w-6xl px-5 pb-24">
-        <div className="pb-4 pt-10 sm:pt-14">
-          <h1 className="font-serif text-4xl sm:text-5xl">
-            {profile.display_name || `@${profile.username}`}
-          </h1>
-          <p className="mt-2 text-muted">
-            @{profile.username} · {read.length} read · {reading.length} reading · {want.length} to read
-          </p>
-          <div className="mt-5">
-            <ProfileFollow username={profile.username} />
-          </div>
-        </div>
-
-        {items.length === 0 && (
-          <p className="py-16 text-center text-muted">No books on the shelves yet.</p>
-        )}
-
-        {reading.length > 0 && (
-          <Section title="Reading">
-            <ShelfGrid items={reading} />
-          </Section>
-        )}
-        {read.length > 0 && (
-          <Section title="Read">
-            <ShelfGrid items={read} />
-          </Section>
-        )}
-        {want.length > 0 && (
-          <Section title="Want to read">
-            <ShelfGrid items={want} />
-          </Section>
-        )}
-      </main>
-    </>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="mt-10">
-      <h2 className="mb-6 border-b border-line pb-3 font-serif text-2xl">{title}</h2>
-      {children}
-    </section>
-  );
+  return <ProfileView profile={data.profile} items={data.items} />;
 }

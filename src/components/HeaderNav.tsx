@@ -82,7 +82,7 @@ export function DesktopNav({ username }: { username?: string | null }) {
   const a = useActive(username);
   const link = (on: boolean) =>
     `inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[15px] font-medium transition ${
-      on ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
+      on ? "bg-card text-ink" : "text-muted hover:bg-card/70 hover:text-ink"
     }`;
   return (
     <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
@@ -102,7 +102,7 @@ export function DesktopNav({ username }: { username?: string | null }) {
       </Link>
       <Link
         href="/add"
-        className="ml-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-accent px-5 text-[15px] font-bold text-ink transition hover:brightness-110 active:scale-[0.98]"
+        className="btn ml-3 !min-h-10 !px-5 !py-2 !text-[15px]"
       >
         <Icon name="plus" size={18} /> Add book
       </Link>
@@ -115,12 +115,12 @@ export function MobileTabs({ username }: { username?: string | null }) {
   const a = useActive(username);
   const item = (on: boolean) =>
     `flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-semibold transition active:scale-95 ${
-      on ? "bg-black/35 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]" : "text-white/70 hover:text-white"
+      on ? "bg-ink text-white" : "text-muted hover:text-ink"
     }`;
   return (
     <nav
       aria-label="Main"
-      className="mobile-tabbar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-md grid-cols-5 gap-1 rounded-full border border-white/15 bg-ink/92 p-1.5 shadow-[0_18px_40px_-12px_rgba(31,42,68,0.7)] backdrop-blur-xl md:hidden"
+      className="mobile-tabbar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-md grid-cols-5 gap-1 rounded-full border border-line bg-white/85 p-1.5 shadow-[0_18px_40px_-14px_rgba(31,42,68,0.35)] backdrop-blur-xl md:hidden"
     >
       <Link href="/" className={item(a.shelves)} aria-current={a.shelves ? "page" : undefined}>
         <Icon name="shelves" size={24} />
