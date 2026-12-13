@@ -1,15 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
-
-/** Saved covers are often the medium/thumbnail size; ask the source for the sharper one. */
-function hires(url: string) {
-  if (url.includes("covers.openlibrary.org")) return url.replace(/-M\.jpg/, "-L.jpg");
-  // Google serves an "image not available" picture for larger zooms it doesn't have,
-  // so keep the size it gave us and only drop the page-curl effect.
-  if (url.includes("books.google")) return url.replace(/&edge=curl/, "");
-  return url;
-}
+import { hires } from "@/lib/coverUrl";
 
 const SPINES = ["#1f2a44", "#7a3b2e", "#2f5d50", "#8f5d0c", "#4a3f6b", "#3b5b7a", "#6b2f45"];
 function spineColor(title: string) {

@@ -44,6 +44,12 @@ export default async function BookPage({
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            <Link href={`/book/${item.id}/share`} className="btn mt-4">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 15V3M7.500 7.500 12 3l4.500 4.500M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+              </svg>
+              Share
+            </Link>
           </div>
         </div>
 

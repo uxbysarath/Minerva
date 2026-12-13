@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import ShelfGrid from "@/components/ShelfGrid";
+import PublicHeader from "@/components/PublicHeader";
 import { ProfileFollow } from "@/components/FollowButton";
 import { getPublicProfile } from "@/lib/profile";
 
@@ -44,20 +44,7 @@ export default async function PublicProfile({ params }: Props) {
 
   return (
     <>
-      <header className="bg-ink">
-        <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between px-5 sm:h-24">
-          <Link href="/" aria-label="Minerva">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-horizontal-dark.svg" alt="Minerva" width={168} height={45} className="h-9 w-auto sm:h-12" />
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex items-center rounded-md bg-accent px-4 py-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-ink transition hover:brightness-110"
-          >
-            Make your own
-          </Link>
-        </div>
-      </header>
+      <PublicHeader />
       <main className="mx-auto max-w-6xl px-5 pb-24">
         <div className="pb-4 pt-10 sm:pt-14">
           <h1 className="font-serif text-4xl sm:text-5xl">
