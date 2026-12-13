@@ -53,51 +53,69 @@ export default function Shelves({
 
   return (
     <>
-        <div className="flex items-end justify-between gap-3 border-b border-line">
-          <nav className="flex gap-5 overflow-x-auto" aria-label="Shelves">
-            {STATUSES.map((s) => (
+        <nav className="grid grid-cols-3 border-b border-line" aria-label="Shelves">
+          {STATUSES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setShelf(s)}
+              aria-current={s === shelf ? "page" : undefined}
+              className={`-mb-px flex flex-col items-center gap-1 border-b-[3px] px-1 pb-3 pt-3 transition sm:flex-row sm:justify-center sm:gap-2.5 sm:pb-3.5 sm:pt-4 ${
+                s === shelf
+                  ? "border-accent text-ink"
+                  : "border-transparent text-muted hover:text-ink"
+              }`}
+            >
+              <StatusIcon status={s} size={26} color={s === shelf ? STATUS_COLOR[s] : undefined} />
+              <span className="text-[13px] font-semibold leading-tight sm:text-base">
+                {STATUS_LABEL[s]}
+                <span className="ml-1.5 rounded-full bg-card px-2 py-0.5 text-xs font-bold text-ink">{counts[s]}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <p className="font-serif text-xl sm:text-2xl">
+            {STATUS_LABEL[shelf]}
+          </p>
+          <div className="inline-flex rounded-xl border border-line bg-white/70 p-1" role="group" aria-label="View">
+            {(["grid", "list"] as const).map((v) => (
               <button
-                key={s}
+                key={v}
                 type="button"
-                onClick={() => setShelf(s)}
-                aria-current={s === shelf ? "page" : undefined}
-                className={`-mb-px whitespace-nowrap border-b-2 pb-3.5 pt-4 text-base transition ${
-                  s === shelf
-                    ? "border-accent font-medium text-ink"
-                    : "border-transparent text-muted hover:text-ink"
+                onClick={() => setView(v)}
+                aria-pressed={view === v}
+                aria-label={v === "grid" ? "Shelf view" : "List view"}
+                title={v === "grid" ? "Shelf view" : "List view"}
+                className={`flex h-11 w-12 items-center justify-center rounded-lg transition ${
+                  view === v ? "bg-ink text-white" : "text-muted hover:bg-card hover:text-ink"
                 }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  <StatusIcon status={s} size={22} color={s === shelf ? STATUS_COLOR[s] : undefined} />
-                  <span>{STATUS_LABEL[s]}</span>
-                  <span className="text-muted">{counts[s]}</span>
-                </span>
+                {v === "grid" ? (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <rect x="3.500" y="3.500" width="7" height="7" rx="1.500" />
+                    <rect x="13.500" y="3.500" width="7" height="7" rx="1.500" />
+                    <rect x="3.500" y="13.500" width="7" height="7" rx="1.500" />
+                    <rect x="13.500" y="13.500" width="7" height="7" rx="1.500" />
+                  </svg>
+                ) : (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                    <path d="M8.500 6h12M8.500 12h12M8.500 18h12" />
+                    <circle cx="4.200" cy="6" r="0.600" />
+                    <circle cx="4.200" cy="12" r="0.600" />
+                    <circle cx="4.200" cy="18" r="0.600" />
+                  </svg>
+                )}
               </button>
             ))}
-          </nav>
-          <div className="flex shrink-0 items-center gap-1 pb-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setView("grid")}
-              className={view === "grid" ? "btn-quiet !bg-card !text-ink" : "btn-quiet"}
-            >
-              Grid
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("list")}
-              className={view === "list" ? "btn-quiet !bg-card !text-ink" : "btn-quiet"}
-            >
-              List
-            </button>
           </div>
         </div>
-
 
         {shown.length === 0 ? (
           <Empty shelf={shelf} total={items.length} />
         ) : view === "grid" ? (
-          <div className="mt-8">
+          <div className="mt-6">
             <ShelfGrid key={shelf} items={shown} linkTo={(i) => `/book/${i.id}`} />
           </div>
         ) : (
