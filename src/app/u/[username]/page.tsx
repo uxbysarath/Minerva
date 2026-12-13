@@ -3,13 +3,6 @@ import { notFound } from "next/navigation";
 import ProfileView from "@/components/ProfileView";
 import { getPublicProfile } from "@/lib/profile";
 
-export const revalidate = 60;
-
-// Render on first request, then serve from the ISR cache.
-export function generateStaticParams() {
-  return [];
-}
-
 type Props = { params: Promise<{ username: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

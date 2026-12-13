@@ -4,8 +4,6 @@ import SharedBookView from "@/components/SharedBookView";
 import { getPublicItem } from "@/lib/profile";
 import { MOODS, defaultMood, isMood } from "@/lib/share";
 
-export const revalidate = 60;
-
 type Props = {
   params: Promise<{ username: string; key: string }>;
   searchParams: Promise<{ m?: string }>;
