@@ -66,11 +66,13 @@ export default function Shelves({
                   : "border-transparent text-muted hover:text-ink"
               }`}
             >
-              <StatusIcon status={s} size={26} color={s === shelf ? STATUS_COLOR[s] : undefined} />
-              <span className="text-[13px] font-semibold leading-tight sm:text-base">
-                {STATUS_LABEL[s]}
-                <span className="ml-1.5 rounded-full bg-card px-2 py-0.5 text-xs font-bold text-ink">{counts[s]}</span>
+              <span className="relative">
+                <StatusIcon status={s} size={26} color={s === shelf ? STATUS_COLOR[s] : undefined} />
+                <span className="absolute -right-3.5 -top-2 min-w-[1.25rem] rounded-full bg-ink px-1.5 text-center text-[11px] font-bold leading-5 text-white">
+                  {counts[s]}
+                </span>
               </span>
+              <span className="whitespace-nowrap text-[13px] font-semibold leading-tight sm:text-base">{STATUS_LABEL[s]}</span>
             </button>
           ))}
         </nav>

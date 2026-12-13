@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hires } from "@/lib/coverUrl";
 
 const SPINES = ["#1f2a44", "#7a3b2e", "#2f5d50", "#8f5d0c", "#4a3f6b", "#3b5b7a", "#6b2f45"];
@@ -38,6 +38,19 @@ export default function Cover({
   const [ratio, setRatio] = useState<number | null>(null);
   const src = url && !small ? hires(url) : url;
   const showImage = Boolean(src) && !failed;
+  const ref = useRef<HTMLImageElement>(null);
+
+  function measure(el: HTMLImageElement) {
+    const { naturalWidth: w, naturalHeight: h } = el;
+    // Tiny or absurdly-shaped images are broken covers: show the book spine instead.
+    if (!w || !h || w < 60 || h < 80 || w / h > 1.7 || w / h < 0.3) setFailed(true);
+    else setRatio(w / h);
+  }
+  // A cached image can finish loading before React attaches onLoad; read it directly.
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth) measure(el);
+  }, [src]);
 
   const img = showImage && (
     <img
@@ -45,12 +58,8 @@ export default function Cover({
       alt={title}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
-      onLoad={(e) => {
-        const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-        // Tiny or absurdly-shaped images are broken covers: show the book spine instead.
-        if (!w || !h || w < 60 || h < 80 || w / h > 1.7 || w / h < 0.3) setFailed(true);
-        else setRatio(w / h);
-      }}
+      ref={ref}
+      onLoad={(e) => measure(e.currentTarget)}
       onError={() => setFailed(true)}
       className={natural ? "block h-auto w-full" : "block h-full w-full"}
       referrerPolicy="no-referrer"
