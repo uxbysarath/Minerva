@@ -262,14 +262,14 @@ export async function importBatch(rows: ImportRow[]): Promise<ImportResult> {
 /** Re-pick the sharpest cover for books already on the shelves, a small batch at a time. */
 export async function sharpenCovers() {
   const { user } = await requireProfile();
-  const items = (await listItems(user.uid)) as (Awaited<ReturnType<typeof listItems>>[number] & { cover_hd?: boolean })[];
-  const todo = items.filter((i) => !i.cover_hd);
+  const items = (await listItems(user.uid)) as (Awaited<ReturnType<typeof listItems>>[number] & { cover_v?: number })[];
+  const todo = items.filter((i) => i.cover_v !== 2);
   const batch = todo.slice(0, 12);
   await Promise.all(
     batch.map(async (i) => {
       const url = await bestCover(i.book).catch(() => i.book.cover_url);
       const ref = db().doc(`shelfItems/${i.id}`);
-      await ref.update(url && url !== i.book.cover_url ? { "book.cover_url": url, cover_hd: true } : { cover_hd: true });
+      await ref.update(url && url !== i.book.cover_url ? { "book.cover_url": url, cover_v: 2 } : { cover_v: 2 });
     }),
   );
   revalidatePath("/");
