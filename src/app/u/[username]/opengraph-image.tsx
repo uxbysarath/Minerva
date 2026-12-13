@@ -25,7 +25,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
           display: "flex",
           alignItems: "center",
           padding: 80,
-          background: "#faf8f4",
+          background: "#eef3fb",
           color: "#1f2a44",
           fontFamily: "Georgia, serif",
         }}

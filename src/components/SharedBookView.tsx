@@ -2,7 +2,6 @@ import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import BookLinks from "@/components/BookLinks";
 import Cover from "@/components/Cover";
-import PublicHeader from "@/components/PublicHeader";
 import Stars from "@/components/Stars";
 import { ProfileFollow } from "@/components/FollowButton";
 import { hires } from "@/lib/coverUrl";
@@ -24,7 +23,6 @@ export default function SharedBookView({
 
   return (
     <>
-      <PublicHeader />
       <main className="pb-28">
         <section className="relative overflow-hidden">
           {wash && (

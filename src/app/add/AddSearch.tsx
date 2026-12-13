@@ -7,7 +7,7 @@ import { addBook } from "@/app/actions";
 import type { BookData, Status } from "@/lib/types";
 import { STATUSES, STATUS_LABEL } from "@/lib/types";
 import StatusIcon, { STATUS_COLOR } from "@/components/StatusIcon";
-import ShelfLoader from "@/components/ShelfLoader";
+import { ResultCardsSkeleton } from "@/components/Skeletons";
 
 const key = (b: BookData) => `${b.source}:${b.source_id}`;
 
@@ -122,7 +122,7 @@ export default function AddSearch() {
                         disabled={pending}
                         onClick={() => add(b, st)}
                         title={`Add to ${STATUS_LABEL[st]}`}
-                        className="flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-2xl bg-card px-1.5 py-2 text-ink transition hover:bg-[#ebe5d8] active:scale-95 disabled:opacity-60"
+                        className="flex min-h-[4.25rem] flex-col items-center justify-center gap-1 rounded-2xl bg-card px-1.5 py-2 text-ink transition hover:bg-[#d3dff2] active:scale-95 disabled:opacity-60"
                       >
                         <StatusIcon status={st} size={26} color={STATUS_COLOR[st]} />
                         <span className="text-[13px] font-semibold leading-tight">{STATUS_LABEL[st]}</span>
@@ -137,8 +137,8 @@ export default function AddSearch() {
       </ul>
 
       {loading && (
-        <div className="mt-8 max-w-3xl">
-          <ShelfLoader label="Searching the shelves" />
+        <div className="mt-8" role="status" aria-label="Searching">
+          <ResultCardsSkeleton />
         </div>
       )}
       {results && results.length === 0 && !loading && (

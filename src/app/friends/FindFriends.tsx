@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
-import ShelfLoader from "@/components/ShelfLoader";
+
 
 type Found = { username: string; display_name: string | null; following: boolean };
 
@@ -57,8 +57,10 @@ export default function FindFriends() {
       </div>
 
       {loading && (
-        <div className="mt-6 max-w-3xl">
-          <ShelfLoader label="Looking for readers" />
+        <div className="mt-6 max-w-3xl space-y-3" role="status" aria-label="Looking for readers" aria-hidden={false}>
+          {[0, 1].map((i) => (
+            <div key={i} className="skeleton h-20 !rounded-2xl" />
+          ))}
         </div>
       )}
 

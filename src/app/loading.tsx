@@ -1,12 +1,5 @@
-import ShelfLoader from "@/components/ShelfLoader";
+import { PageSkeleton } from "@/components/Skeletons";
 
 export default function Loading() {
-  return (
-    <>
-      <div className="h-[72px] bg-ink sm:h-24" aria-hidden />
-      <div className="loader-delay mx-auto max-w-6xl px-5 pt-12">
-        <ShelfLoader label="Opening your shelves" />
-      </div>
-    </>
-  );
+  return <PageSkeleton />;
 }

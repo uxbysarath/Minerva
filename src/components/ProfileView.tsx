@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
-import PublicHeader from "@/components/PublicHeader";
 import ShelfGrid from "@/components/ShelfGrid";
 import StatusIcon, { STATUS_COLOR } from "@/components/StatusIcon";
 import { ProfileFollow } from "@/components/FollowButton";
@@ -27,7 +26,6 @@ export default function ProfileView({
 
   return (
     <>
-      <PublicHeader />
       <main className="mx-auto max-w-6xl px-5 pb-28">
         <section className="flex flex-col gap-6 pb-4 pt-10 sm:grid sm:grid-cols-[1fr_auto] sm:gap-x-8 sm:gap-y-5 sm:pt-16">
           <div className="flex min-w-0 items-center gap-5">

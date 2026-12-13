@@ -2,7 +2,6 @@ import { connection } from "next/server";
 import { getViewer, requireProfile } from "@/lib/auth";
 import { isConfigured } from "@/lib/firebase/admin";
 import { listItems } from "@/lib/data";
-import Header from "@/components/Header";
 import Landing from "@/components/Landing";
 import Shelves from "./Shelves";
 import { STATUSES, type ShelfItem, type Status } from "@/lib/types";
@@ -16,7 +15,7 @@ export default async function Home({
   if (!isConfigured()) return <Landing />;
   const viewer = await getViewer();
   if (!viewer) return <Landing />;
-  const { user, profile } = await requireProfile();
+  const { user } = await requireProfile();
   const sp = await searchParams;
 
   const items: ShelfItem[] = await listItems(user.uid);
@@ -29,7 +28,6 @@ export default async function Home({
 
   return (
     <>
-      <Header signedIn username={profile.username} />
       <main className="mx-auto max-w-6xl px-5 pb-24">
         <Shelves items={items} initialShelf={shelf} initialView={view} />
       </main>

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
+import SiteNav from "@/components/SiteNav";
+import { getViewer } from "@/lib/auth";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8f4",
+  themeColor: "#eef3fb",
 };
 
 /** Impact (AbeBooks affiliate) site script. Only an https://utt.impactcdn.com/ address is ever injected. */
@@ -39,8 +41,9 @@ function impactSnippet(): string | null {
   return `(function(i,m,p,a,c,t){c.ire_o=p;c[p]=c[p]||function(){(c[p].a=c[p].a||[]).push(arguments)};t=a.createElement(m);var z=a.getElementsByTagName(m)[0];t.async=1;t.src=i;z.parentNode.insertBefore(t,z)})(${JSON.stringify(src)},'script','impactStat',document,window);impactStat('transformLinks');impactStat('trackImpression');`;
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const impact = impactSnippet();
+  const viewer = await getViewer();
   return (
     <html lang="en" className={`${inter.variable} ${lora.variable}`}>
       {impact && (
@@ -48,7 +51,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <script type="text/javascript" dangerouslySetInnerHTML={{ __html: impact }} />
         </head>
       )}
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <SiteNav initialUsername={viewer?.profile?.username ?? null} />
+        {children}
+      </body>
     </html>
   );
 }

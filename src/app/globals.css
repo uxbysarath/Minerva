@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #faf8f4;
-  --color-card: #f2eee6;
+  --color-paper: #eef3fb;
+  --color-card: #e1e9f6;
   --color-ink: #1f2a44;
-  --color-muted: #6c7389;
-  --color-line: #e6e0d3;
+  --color-muted: #566280;
+  --color-line: #d5dfef;
   --color-accent: #e8a33d;
   --color-accent-ink: #8f5d0c;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -35,7 +35,7 @@
   to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(100deg, #ece6d8 30%, #f8f4ea 50%, #ece6d8 70%);
+  background: linear-gradient(100deg, #dde6f4 30%, #f3f7fd 50%, #dde6f4 70%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 6px;
@@ -123,8 +123,8 @@ body {
   margin: -1px -0.75rem 0;
   height: 0.55rem;
   border-radius: 3px;
-  background: linear-gradient(180deg, #dcc8a2 0%, #cdb48a 100%);
-  box-shadow: 0 5px 8px -4px rgba(60, 40, 10, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: linear-gradient(180deg, #c4d2ea 0%, #aebfdd 100%);
+  box-shadow: 0 5px 8px -4px rgba(31, 42, 68, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 /* Books slide in along the shelf, one after another. */
 @keyframes book-in {
@@ -152,7 +152,7 @@ body {
   .t-eyebrow { @apply text-[13px] font-semibold uppercase tracking-[0.14em] text-muted; }
   /* Filter pill: the one control shape for tabs, moods and filters. */
   .chip {
-    @apply inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-card px-4 text-[15px] font-semibold text-ink/80 transition hover:bg-[#ebe5d8] hover:text-ink active:scale-[0.97];
+    @apply inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-card px-4 text-[15px] font-semibold text-ink/80 transition hover:bg-[#d3dff2] hover:text-ink active:scale-[0.97];
   }
   .chip[aria-pressed="true"], .chip[aria-current="page"] { @apply bg-ink text-white hover:bg-ink; }
   .chip-n { @apply text-[13px] font-bold tabular-nums text-muted; }
@@ -194,4 +194,44 @@ body {
   .rise { animation: none; }
   .lift { transition: none; }
   .lift:hover { transform: none; }
+}
+
+/* A real book: hinge, spine edge, page block. Hover lifts it and opens the cover a little. */
+.b3d { position: relative; perspective: 1000px; --t: 12px; }
+.b3d::before {
+  content: ""; position: absolute; left: 8%; right: -4%; bottom: -7px; height: 16px; z-index: -1;
+  background: radial-gradient(ellipse at 50% 50%, rgba(31, 42, 68, 0.5), transparent 70%); filter: blur(6px);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s;
+}
+.b3d-body {
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transform: rotateY(9deg); transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.b3d-face {
+  overflow: hidden; backface-visibility: hidden; transform: translateZ(var(--t)); transform-origin: left center;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); border-radius: 2px 5px 5px 2px;
+  box-shadow: 0 0 0 1px rgba(31, 42, 68, 0.12);
+}
+.b3d-face::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.3) 0, rgba(0,0,0,.08) 2.5%, rgba(255,255,255,.3) 4%, rgba(255,255,255,0) 7%),
+    linear-gradient(135deg, rgba(255,255,255,.18) 0, rgba(255,255,255,0) 45%);
+}
+.b3d-spine {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--t); transform-origin: left center; transform: rotateY(-90deg);
+  background: linear-gradient(90deg, #111a33, #2c3a63 45%, #111a33); border-radius: 2px 0 0 2px;
+}
+.b3d-pages {
+  position: absolute; inset: 2px 4px 2px 0; transform: translateZ(2px);
+  background: repeating-linear-gradient(0deg, #fbf9f2 0 2px, #e9e4d6 2px 3px); border-radius: 1px 3px 3px 1px;
+}
+.group:hover .b3d-body, .b3d:hover .b3d-body { transform: rotateY(5deg) translateY(-5px); }
+.group:hover .b3d-face, .b3d:hover .b3d-face { transform: translateZ(var(--t)) rotateY(-24deg); }
+.group:hover .b3d::before { transform: scale(0.9, 0.8) translateY(4px); opacity: 0.8; }
+.b3d.is-open .b3d-body { transform: rotateY(0deg) translateY(-6px); }
+.b3d.is-open .b3d-face { transform: translateZ(var(--t)) rotateY(-128deg); transition-duration: 0.42s; }
+@media (prefers-reduced-motion: reduce) {
+  .b3d-body, .b3d-face, .b3d::before { transition: none; }
+  .group:hover .b3d-body, .b3d:hover .b3d-body, .group:hover .b3d-face, .b3d:hover .b3d-face { transform: none; }
 }

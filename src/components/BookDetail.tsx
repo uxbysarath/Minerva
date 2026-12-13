@@ -58,7 +58,7 @@ export default function BookDetail({ item, saved, share }: { item: ShelfItem; sa
                 <button
                   aria-pressed={active}
                   className={`flex min-h-[5.25rem] w-full flex-col items-center justify-center gap-1.5 rounded-3xl px-2 py-3 text-[15px] font-semibold transition active:scale-[0.97] ${
-                    active ? "bg-ink text-white" : "bg-card text-ink/80 hover:bg-[#ebe5d8] hover:text-ink"
+                    active ? "bg-ink text-white" : "bg-card text-ink/80 hover:bg-[#d3dff2] hover:text-ink"
                   }`}
                 >
                   <StatusIcon status={s} size={28} filled={active} />

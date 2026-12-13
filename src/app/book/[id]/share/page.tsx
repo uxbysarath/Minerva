@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getItem } from "@/lib/data";
 import { bookKey, defaultMood, defaultTheme } from "@/lib/share";
-import Header from "@/components/Header";
 import ShareStudio from "./ShareStudio";
 
 export const metadata = { title: "Share a book" };
@@ -17,7 +16,6 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <Header signedIn username={profile.username} />
       <main className="mx-auto max-w-md px-5 pb-24 pt-4">
         <Link href={`/book/${item.id}`} className="btn-quiet -ml-4">
           ← Back to the book

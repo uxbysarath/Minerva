@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { friendsActivity, listFollowing } from "@/lib/friends";
-import Header from "@/components/Header";
 import Avatar from "@/components/Avatar";
 import ShelfGrid from "@/components/ShelfGrid";
 import { FollowButton } from "@/components/FollowButton";
@@ -19,7 +18,6 @@ export default async function FriendsPage() {
 
   return (
     <>
-      <Header signedIn username={profile.username} />
       <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 sm:pt-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

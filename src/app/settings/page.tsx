@@ -1,5 +1,4 @@
 import { requireProfile } from "@/lib/auth";
-import Header from "@/components/Header";
 import { signOut, updateSettings } from "@/app/actions";
 import ImportForm from "./ImportForm";
 
@@ -25,7 +24,6 @@ export default async function SettingsPage({
 
   return (
     <>
-      <Header signedIn username={profile.username} />
       <main className="mx-auto max-w-6xl space-y-12 px-5 pb-24 pt-10 [&>*]:max-w-xl">
         <h1 className="t-display text-[2.4rem] sm:text-5xl">Settings</h1>
         {msg && MESSAGES[msg] && (

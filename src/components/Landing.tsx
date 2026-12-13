@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Header from "@/components/Header";
 import StoryMock from "@/components/StoryMock";
 import StatusIcon, { STATUS_COLOR } from "@/components/StatusIcon";
 import { MOODS, MOOD_IDS } from "@/lib/share";
@@ -29,7 +28,6 @@ const Plank = ({ className = "" }: { className?: string }) => <div className={`l
 export default function Landing() {
   return (
     <>
-      <Header signedIn={false} />
       <main>
         {/* 1 · Hero */}
         <section className="mx-auto grid min-h-[calc(100svh-4rem)] max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:py-10">

@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
-import Header from "@/components/Header";
 import BookDetail from "@/components/BookDetail";
 import { getItem } from "@/lib/data";
 import { bookKey, defaultMood, defaultTheme } from "@/lib/share";
@@ -23,7 +22,6 @@ export default async function BookPage({
 
   return (
     <>
-      <Header signedIn username={profile.username} />
       <BookDetail
         item={item}
         saved={Boolean(saved)}

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Cover from "@/components/Cover";
 import ShelfGrid from "@/components/ShelfGrid";
 import StatusIcon, { STATUS_COLOR } from "@/components/StatusIcon";
 import Stars from "@/components/Stars";
 import { moveShelf } from "@/app/actions";
+import { resolveCover } from "@/lib/coverUrl";
 import { STATUSES, STATUS_LABEL, type ShelfItem, type Status } from "@/lib/types";
 
 const NEXT: Record<Status, { to: Status; label: string }> = {
@@ -51,6 +52,22 @@ export default function Shelves({
     sync(shelf, v);
   };
 
+  // While the browser is idle, quietly fetch sharp covers for the first books of the other shelves,
+  // so switching shelves shows them at once. Everything further down loads only as you scroll to it.
+  useEffect(() => {
+    const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 600));
+    idle(() => {
+      for (const s of STATUSES) {
+        if (s === shelf) continue;
+        items
+          .filter((i) => i.status === s && i.book.cover_url)
+          .slice(0, 8)
+          .forEach((i) => void resolveCover(i.book.cover_url!, i.book.isbn, 480));
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
+
   const total = items.length;
   return (
     <>
@@ -67,7 +84,7 @@ export default function Shelves({
           onClick={() => setView(view === "grid" ? "list" : "grid")}
           aria-label={view === "grid" ? "Switch to list view" : "Switch to shelf view"}
           title={view === "grid" ? "List view" : "Shelf view"}
-          className="mb-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card text-ink transition hover:bg-[#ebe5d8] active:scale-95"
+          className="mb-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card text-ink transition hover:bg-[#d3dff2] active:scale-95"
         >
           {view === "grid" ? (
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
