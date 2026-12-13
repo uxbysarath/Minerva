@@ -1,6 +1,6 @@
 import type { BookData } from "@/lib/types";
 
-export type BookLink = { name: string; url: string };
+export type BookLink = { name: string; url: string; logo: string; note: string };
 export type BookLinkGroup = { id: "buy" | "borrow" | "reviews" | "more"; label: string; links: BookLink[] };
 
 const cleanIsbn = (v: string | null) => (v ? v.replace(/[^0-9Xx]/g, "") : "");
@@ -50,26 +50,26 @@ export function bookLinkGroups(b: Pick<BookData, "title" | "authors" | "isbn" | 
       id: "buy",
       label: "Buy",
       links: [
-        { name: "Amazon", url: amazon },
-        { name: "AbeBooks", url: `https://www.abebooks.com/servlet/SearchResults?kn=${q(term)}` },
-        { name: "Bookshop.org", url: bookshop },
+        { name: "Amazon", url: amazon, logo: "/brands/amazon.svg", note: "Buy new" },
+        { name: "AbeBooks", url: `https://www.abebooks.com/servlet/SearchResults?kn=${q(term)}`, logo: "/brands/abebooks.png", note: "Used and rare editions" },
+        { name: "Bookshop.org", url: bookshop, logo: "/brands/bookshop.png", note: "Supports local bookstores" },
       ],
     },
     {
       id: "borrow",
       label: "Borrow",
       links: [
-        { name: "WorldCat", url: `https://search.worldcat.org/search?q=${q(term)}` },
-        { name: "Open Library", url: openLibrary },
+        { name: "WorldCat", url: `https://search.worldcat.org/search?q=${q(term)}`, logo: "/brands/worldcat.png", note: "Find it in a library" },
+        { name: "Open Library", url: openLibrary, logo: "/brands/openlibrary.png", note: "Borrow a digital copy" },
       ],
     },
     {
       id: "reviews",
       label: "Reviews",
       links: [
-        { name: "Goodreads", url: `https://www.goodreads.com/search?q=${q(term)}` },
-        { name: "StoryGraph", url: `https://app.thestorygraph.com/browse?search_term=${q(term)}` },
-        { name: "Google Books", url: googleBooks },
+        { name: "Goodreads", url: `https://www.goodreads.com/search?q=${q(term)}`, logo: "/brands/goodreads.svg", note: "Ratings and reviews" },
+        { name: "StoryGraph", url: `https://app.thestorygraph.com/browse?search_term=${q(term)}`, logo: "/brands/thestorygraph.svg", note: "Reviews and moods" },
+        { name: "Google Books", url: googleBooks, logo: "/brands/google.png", note: "Preview the book" },
       ],
     },
   ];

@@ -14,6 +14,7 @@ export type CardInput = {
   theme: ThemeId;
   message: string;
   username: string;
+  isbn?: string | null;
 };
 
 /* ───────────── assets (bundled, never fetched from the network) ───────────── */
@@ -52,23 +53,52 @@ function imageSize(b: Buffer): { w: number; h: number } | null {
   return null;
 }
 
-async function fetchCover(url: string | null): Promise<Cover | null> {
-  if (!url) return null;
+async function fetchOne(url: string): Promise<(Cover & { bytes: number }) | null> {
   try {
-    const res = await fetch(hires(url), {
-      signal: AbortSignal.timeout(5000),
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(6000),
       headers: { "user-agent": "Minerva/1.0 (book tracker)" },
     });
     const type = res.headers.get("content-type") ?? "";
     if (!res.ok || !/image\/(jpeg|png)/.test(type)) return null;
     const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > 4_000_000) return null;
+    if (buf.length > 6_000_000) return null;
     const size = imageSize(buf);
     if (!size || size.w < 60 || size.h < 80 || size.w / size.h > 1.7 || size.w / size.h < 0.3) return null;
-    return { src: `data:${type.split(";")[0]};base64,${buf.toString("base64")}`, ...size };
+    return { src: `data:${type.split(";")[0]};base64,${buf.toString("base64")}`, ...size, bytes: buf.length };
   } catch {
     return null;
   }
+}
+
+/**
+ * The saved cover is usually a small thumbnail (Google's is 128 px wide), which blurs at story size.
+ * Try sharper versions of the same cover and keep the biggest one that is really a cover: it must be
+ * larger, hold more image data, and keep the same proportions (so a grey "image not available" fails).
+ */
+async function fetchCover(url: string | null, isbn: string | null): Promise<Cover | null> {
+  if (!url) return null;
+  const candidates: string[] = [hires(url)];
+  if (url.includes("books.google")) {
+    const base = hires(url).replace(/&zoom=\d/, "").replace(/&fife=[^&]*/, "");
+    candidates.push(`${base}&zoom=1&fife=w900`, `${base}&zoom=0`);
+  }
+  const clean = (isbn ?? "").replace(/[^0-9Xx]/g, "");
+  if (clean.length >= 10) candidates.push(`https://covers.openlibrary.org/b/isbn/${clean}-L.jpg`);
+
+  const got = (await Promise.all([...new Set(candidates)].map(fetchOne))).filter(
+    (c): c is Cover & { bytes: number } => c !== null,
+  );
+  if (!got.length) return null;
+  const base = got[0]; // the saved cover itself, if it loaded
+  const ratio = (c: Cover) => c.w / c.h;
+  const better = got.filter(
+    (c) =>
+      c === base ||
+      (c.w * c.h > base.w * base.h * 1.3 && c.bytes > base.bytes * 1.4 && Math.abs(ratio(c) / ratio(base) - 1) < 0.15),
+  );
+  const best = better.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a));
+  return { src: best.src, w: best.w, h: best.h };
 }
 
 const fit = (c: Cover, maxW: number, maxH: number) => {
@@ -173,7 +203,7 @@ const PLANK = "linear-gradient(180deg, #d9b680 0%, #bb9159 55%, #94693a 100%)";
 /* ───────────── 1080 × 1920 story ───────────── */
 
 export async function renderStory(o: CardInput) {
-  const [fontData, cover] = await Promise.all([fonts(), fetchCover(o.cover_url)]);
+  const [fontData, cover] = await Promise.all([fonts(), fetchCover(o.cover_url, o.isbn ?? null)]);
   const t = THEMES[o.theme];
   const m = MOODS[o.mood];
   const box = cover ? fit(cover, 600, 860) : { w: 600, h: 860 };
@@ -344,7 +374,7 @@ export async function renderStory(o: CardInput) {
 /* ───────────── 1200 × 630 link preview ───────────── */
 
 export async function renderOg(o: CardInput) {
-  const [fontData, cover] = await Promise.all([fonts(), fetchCover(o.cover_url)]);
+  const [fontData, cover] = await Promise.all([fonts(), fetchCover(o.cover_url, o.isbn ?? null)]);
   const t = THEMES[o.theme];
   const m = MOODS[o.mood];
   const box = cover ? fit(cover, 380, 470) : { w: 330, h: 470 };

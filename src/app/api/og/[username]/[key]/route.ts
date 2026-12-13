@@ -14,6 +14,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     title: data.item.book.title,
     authors: data.item.book.authors,
     cover_url: data.item.book.cover_url,
+    isbn: data.item.book.isbn,
     rating: data.item.rating,
     mood,
     theme: defaultTheme(data.item.book.title),

@@ -23,6 +23,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     title: item.book.title,
     authors: item.book.authors,
     cover_url: item.book.cover_url,
+    isbn: item.book.isbn,
     rating: showRating ? item.rating : null,
     mood,
     theme,
