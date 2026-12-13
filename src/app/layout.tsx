@@ -32,9 +32,22 @@ export const viewport: Viewport = {
   themeColor: "#faf8f4",
 };
 
+/** Impact (AbeBooks affiliate) site script. Only an https://utt.impactcdn.com/ address is ever injected. */
+function impactSnippet(): string | null {
+  const src = (process.env.NEXT_PUBLIC_IMPACT_SCRIPT ?? "").trim();
+  if (!/^https:\/\/utt\.impactcdn\.com\/[A-Za-z0-9._-]+\.js$/.test(src)) return null;
+  return `(function(i,m,p,a,c,t){c.ire_o=p;c[p]=c[p]||function(){(c[p].a=c[p].a||[]).push(arguments)};t=a.createElement(m);var z=a.getElementsByTagName(m)[0];t.async=1;t.src=i;z.parentNode.insertBefore(t,z)})(${JSON.stringify(src)},'script','impactStat',document,window);impactStat('transformLinks');impactStat('trackImpression');`;
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const impact = impactSnippet();
   return (
     <html lang="en" className={`${inter.variable} ${lora.variable}`}>
+      {impact && (
+        <head>
+          <script type="text/javascript" dangerouslySetInnerHTML={{ __html: impact }} />
+        </head>
+      )}
       <body className="min-h-dvh">{children}</body>
     </html>
   );

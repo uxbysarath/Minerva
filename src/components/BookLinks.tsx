@@ -67,7 +67,7 @@ export default function BookLinks({ book, dark = false }: { book: BookData; dark
       </div>
       {hasAffiliate() && (
         <p className={`mt-4 text-sm ${dark ? "text-white/70" : "text-muted"}`}>
-          As an Amazon Associate, Minerva earns from qualifying purchases.
+          Some links are affiliate links: Minerva may earn a small commission if you buy, at no cost to you. As an Amazon Associate, Minerva earns from qualifying purchases.
         </p>
       )}
     </section>

@@ -6,6 +6,16 @@ export type BookLinkGroup = { id: "buy" | "borrow" | "reviews" | "more"; label: 
 const cleanIsbn = (v: string | null) => (v ? v.replace(/[^0-9Xx]/g, "") : "");
 const q = encodeURIComponent;
 
+/** ISBN-10 to ISBN-13 (Bookshop.org addresses books by ISBN-13). */
+function toIsbn13(isbn: string): string {
+  if (isbn.length === 13) return isbn;
+  if (isbn.length !== 10) return "";
+  const core = "978" + isbn.slice(0, 9);
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(core[i]) * (i % 2 ? 3 : 1);
+  return core + String((10 - (sum % 10)) % 10);
+}
+
 /**
  * Where to find a book elsewhere. Plain search links built from the ISBN (or title and author),
  * with no affiliate tags and nothing sent about the reader.
@@ -27,6 +37,14 @@ export function bookLinkGroups(b: Pick<BookData, "title" | "authors" | "isbn" | 
   const amazonTag = process.env.AMAZON_ASSOCIATE_TAG?.replace(/[^A-Za-z0-9_-]/g, "");
   const amazon = `https://${amazonHost}/s?k=${q(term)}&i=stripbooks${amazonTag ? `&tag=${amazonTag}` : ""}`;
 
+  // Bookshop.org: a book page by ISBN-13 when we have one, else a search; both carry the affiliate ID.
+  const bookshopId = process.env.BOOKSHOP_AFFILIATE_ID?.replace(/\D/g, "");
+  const isbn13 = toIsbn13(isbn);
+  const bookshop =
+    bookshopId && isbn13
+      ? `https://bookshop.org/a/${bookshopId}/${isbn13}`
+      : `https://bookshop.org/search?keywords=${q(term)}${bookshopId ? `&affiliate=${bookshopId}` : ""}`;
+
   return [
     {
       id: "buy",
@@ -34,7 +52,7 @@ export function bookLinkGroups(b: Pick<BookData, "title" | "authors" | "isbn" | 
       links: [
         { name: "Amazon", url: amazon },
         { name: "AbeBooks", url: `https://www.abebooks.com/servlet/SearchResults?kn=${q(term)}` },
-        { name: "Bookshop.org", url: `https://bookshop.org/search?keywords=${q(term)}` },
+        { name: "Bookshop.org", url: bookshop },
       ],
     },
     {
@@ -58,4 +76,4 @@ export function bookLinkGroups(b: Pick<BookData, "title" | "authors" | "isbn" | 
 }
 
 /** True when an affiliate tag is configured, so the page must say so. */
-export const hasAffiliate = () => Boolean(process.env.AMAZON_ASSOCIATE_TAG);
+export const hasAffiliate = () => Boolean(process.env.AMAZON_ASSOCIATE_TAG || process.env.BOOKSHOP_AFFILIATE_ID);
