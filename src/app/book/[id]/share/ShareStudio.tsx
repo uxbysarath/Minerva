@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MOODS, MOOD_IDS, THEMES, THEME_IDS, type MoodId, type ThemeId } from "@/lib/share";
+import { MOODS, MOOD_IDS, type MoodId } from "@/lib/share";
 
 export type StudioProps = {
   id: string;
@@ -12,7 +12,6 @@ export type StudioProps = {
   publicKey: string;
   isPublic: boolean;
   initialMood: MoodId;
-  initialTheme: ThemeId;
 };
 
 /* Official WhatsApp glyph (Simple Icons, CC0). */
@@ -56,15 +55,12 @@ function AppButton({
 
 export default function ShareStudio(p: StudioProps) {
   const [mood, setMood] = useState<MoodId>(p.initialMood);
-  const [theme, setTheme] = useState<ThemeId>(p.initialTheme);
   const [message, setMessage] = useState(MOODS[p.initialMood].message);
   const [touched, setTouched] = useState(false);
-  const [stars, setStars] = useState(p.hasRating);
-  const [editing, setEditing] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const query = new URLSearchParams({ mood, theme, msg: message, stars: stars ? "1" : "0" }).toString();
+  const query = new URLSearchParams({ mood, msg: message }).toString();
   const src = `/api/story/${encodeURIComponent(p.id)}?${query}`;
 
   // Debounce so typing doesn't re-render a 1080x1920 image on every key.
@@ -91,27 +87,18 @@ export default function ShareStudio(p: StudioProps) {
     return new File([await res.blob()], fileName, { type: "image/png" });
   }
 
-  function download(file: File) {
-    const url = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-  }
-
-  /** The phone's own share sheet with the image attached (Instagram Stories, WhatsApp Status, ...). */
-  async function shareImage(afterSave: string) {
+  /** The phone's own share sheet with the image attached. The link is copied first, ready for Instagram's link sticker. */
+  async function shareImage() {
     setBusy(true);
     setStatus("Getting your story ready…");
+    const copied = p.isPublic ? navigator.clipboard?.writeText(link()).then(() => true, () => false) : Promise.resolve(false);
     try {
       const file = await getFile();
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: p.title });
-        setStatus(null);
+        setStatus((await copied) ? "Link copied. In Instagram, add a Link sticker and paste it." : null);
       } else {
-        download(file);
-        setStatus(afterSave);
+        setStatus("Your browser can't share images. Use Copy link or WhatsApp instead.");
       }
     } catch (e) {
       setStatus((e as Error).name === "AbortError" ? null : (e as Error).message);
@@ -126,18 +113,6 @@ export default function ShareStudio(p: StudioProps) {
       setStatus("Link copied ✓");
     } catch {
       setStatus(`Copy this link: ${link()}`);
-    }
-  }
-
-  async function save() {
-    setBusy(true);
-    try {
-      download(await getFile());
-      setStatus("Saved to your downloads ✓");
-    } catch (e) {
-      setStatus((e as Error).message);
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -168,8 +143,8 @@ export default function ShareStudio(p: StudioProps) {
         </div>
       </div>
 
-      {/* Colour in between */}
-      <div className="mt-5 space-y-4">
+      {/* The vibe and the line, nothing else: the colours come from the cover */}
+      <div className="mt-5 space-y-3">
         <div role="group" aria-label="Vibe" className="-mx-5 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
           <div className="mx-auto inline-flex min-w-full gap-1 rounded-full bg-white/10 p-1 sm:justify-center">
             {MOOD_IDS.map((m) => (
@@ -187,87 +162,41 @@ export default function ShareStudio(p: StudioProps) {
             ))}
           </div>
         </div>
-
-        <div role="group" aria-label="Colour and text" className="flex items-center justify-center gap-3">
-          {THEME_IDS.map((t) => (
+        <div>
+          <label htmlFor="msg" className="sr-only">
+            Say something
+          </label>
+          <input
+            id="msg"
+            type="text"
+            maxLength={140}
+            value={message}
+            autoComplete="off"
+            onChange={(e) => {
+              setMessage(e.target.value);
+              setTouched(true);
+            }}
+            className="w-full rounded-full border border-white/25 bg-white/10 px-5 py-3 text-lg text-white placeholder:text-white/50 focus:border-white"
+            placeholder="Say something about it…"
+          />
+          {p.note && message !== p.note.slice(0, 140) && (
             <button
-              key={t}
               type="button"
-              aria-pressed={theme === t}
-              aria-label={`${THEMES[t].name} colour`}
-              title={THEMES[t].name}
-              onClick={() => setTheme(t)}
-              className={`h-9 w-9 shrink-0 rounded-full transition ${
-                theme === t ? "scale-110 ring-[3px] ring-white ring-offset-2 ring-offset-ink" : "ring-1 ring-white/30 hover:ring-white/70"
-              }`}
-              style={{ background: `linear-gradient(135deg, ${THEMES[t].from}, ${THEMES[t].to})` }}
-            />
-          ))}
-          <button
-            type="button"
-            aria-pressed={editing}
-            aria-label="Edit the line on the card"
-            title="Edit the line"
-            onClick={() => setEditing((v) => !v)}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition ${
-              editing ? "border-white bg-white text-ink" : "border-white/35 text-white hover:border-white"
-            }`}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden {...stroke}>
-              <path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16v4z" />
-            </svg>
-          </button>
-        </div>
-
-        {editing && (
-          <div className="rounded-2xl bg-white/10 p-4">
-            <label htmlFor="msg" className="text-sm font-bold uppercase tracking-[0.12em] text-white/70">
-              Say something
-            </label>
-            <textarea
-              id="msg"
-              rows={2}
-              maxLength={140}
-              value={message}
-              onChange={(e) => {
-                setMessage(e.target.value);
+              className="mt-1 min-h-11 px-2 text-base font-semibold underline underline-offset-4"
+              onClick={() => {
+                setMessage(p.note!.slice(0, 140));
                 setTouched(true);
               }}
-              className="mt-2 w-full rounded-xl border border-white/25 bg-ink/60 p-3 text-lg text-white placeholder:text-white/50 focus:border-white"
-              placeholder="A line to go with the book…"
-            />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-4">
-                {p.note && (
-                  <button
-                    type="button"
-                    className="min-h-11 text-base font-semibold underline underline-offset-4"
-                    onClick={() => {
-                      setMessage(p.note!.slice(0, 140));
-                      setTouched(true);
-                    }}
-                  >
-                    Use my note
-                  </button>
-                )}
-                {p.hasRating && (
-                  <label className="inline-flex min-h-11 items-center gap-2 text-base">
-                    <input type="checkbox" checked={stars} onChange={(e) => setStars(e.target.checked)} className="h-5 w-5 accent-[#e8a33d]" />
-                    Show my stars
-                  </label>
-                )}
-              </div>
-              <span className="text-sm text-white/70" aria-live="polite">
-                {message.length}/140
-              </span>
-            </div>
-          </div>
-        )}
+            >
+              Use my note
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Share at the bottom */}
-      <div className="mt-5 border-t border-white/15 pt-5">
-        <div className="flex items-start justify-center gap-4">
+      <div className="mt-4 border-t border-white/15 pt-5">
+        <div className="flex items-start justify-center gap-5">
           {p.isPublic && (
             <AppButton label="Copy link" background="#3b4358" onClick={copyLink}>
               <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden {...stroke}>
@@ -281,22 +210,14 @@ export default function ShareStudio(p: StudioProps) {
               <Glyph d={WHATSAPP} />
             </AppButton>
           )}
-          <AppButton label="Share image" background="#e8a33d" busy={busy} onClick={() => shareImage("Saved. Open any app and post it from your photos.")}>
+          <AppButton label="Share" background="#e8a33d" busy={busy} onClick={shareImage}>
             <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden {...stroke} className="text-ink">
               <path d="M12 15V3M7.500 7.500 12 3l4.500 4.500M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-            </svg>
-          </AppButton>
-          <AppButton label="Save" background="#3b4358" busy={busy} onClick={save}>
-            <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden {...stroke}>
-              <path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19h14" />
             </svg>
           </AppButton>
         </div>
         <p role="status" aria-live="polite" className="mt-3 min-h-6 text-center text-base font-medium">
           {status}
-        </p>
-        <p className="text-center text-sm text-white/65">
-          “Share image” opens your phone’s own share sheet, where you choose Instagram Stories, WhatsApp or any app.
         </p>
         {!p.isPublic && <p className="mt-1 text-center text-sm text-white/65">Your profile is private, so link sharing is off.</p>}
       </div>

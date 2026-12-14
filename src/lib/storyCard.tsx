@@ -3,6 +3,7 @@ import { ImageResponse } from "next/og";
 import { hires } from "@/lib/coverUrl";
 import { LOGO_DARK_SVG } from "@/lib/logoSvg";
 import * as F from "@/lib/fontData";
+import { paletteFromCover } from "@/lib/coverPalette";
 import { MOODS, THEMES, type MoodId, type ThemeId } from "@/lib/share";
 
 export type CardInput = {
@@ -204,10 +205,11 @@ const PLANK = "linear-gradient(180deg, #d9b680 0%, #bb9159 55%, #94693a 100%)";
 
 export async function renderStory(o: CardInput) {
   const [fontData, cover] = await Promise.all([fonts(), fetchCover(o.cover_url, o.isbn ?? null)]);
-  const t = THEMES[o.theme];
+  const palette = cover ? await paletteFromCover(cover.src) : null;
+  const t = palette ?? THEMES[o.theme];
   const m = MOODS[o.mood];
   const box = cover ? fit(cover, 600, 860) : { w: 600, h: 860 };
-  const light = o.theme === "paper";
+  const light = !palette && o.theme === "paper";
 
   return new ImageResponse(
     (
@@ -230,7 +232,7 @@ export async function renderStory(o: CardInput) {
             width={1500}
             height={2400}
             alt=""
-            style={{ position: "absolute", left: -210, top: -240, width: 1500, height: 2400, objectFit: "cover", opacity: light ? 0.28 : 0.6 }}
+            style={{ position: "absolute", left: -210, top: -240, width: 1500, height: 2400, objectFit: "cover", opacity: light ? 0.28 : 0.32 }}
           />
         )}
         <div
@@ -375,7 +377,7 @@ export async function renderStory(o: CardInput) {
 
 export async function renderOg(o: CardInput) {
   const [fontData, cover] = await Promise.all([fonts(), fetchCover(o.cover_url, o.isbn ?? null)]);
-  const t = THEMES[o.theme];
+  const t = (cover && (await paletteFromCover(cover.src))) || THEMES[o.theme];
   const m = MOODS[o.mood];
   const box = cover ? fit(cover, 380, 470) : { w: 330, h: 470 };
 

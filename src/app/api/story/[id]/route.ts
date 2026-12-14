@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getViewer } from "@/lib/auth";
 import { getItem } from "@/lib/data";
-import { defaultMood, defaultTheme, isMood, isTheme } from "@/lib/share";
+import { defaultMood, defaultTheme, isMood } from "@/lib/share";
 import { renderStory } from "@/lib/storyCard";
 
 /** The reader's own story image. Only the owner of a book can render it. */
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const q = request.nextUrl.searchParams;
   const mood = isMood(q.get("mood")) ? (q.get("mood") as never) : defaultMood(item.status, item.rating);
-  const theme = isTheme(q.get("theme")) ? (q.get("theme") as never) : defaultTheme(item.book.title);
+  const theme = defaultTheme(item.book.title); // only used when the cover's own colours can't be read
   const message = (q.get("msg") ?? "").replace(/\s+/g, " ").trim().slice(0, 140);
   const showRating = q.get("stars") !== "0";
 

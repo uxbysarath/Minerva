@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import BookDetail from "@/components/BookDetail";
 import { getItem } from "@/lib/data";
-import { bookKey, defaultMood, defaultTheme } from "@/lib/share";
+import { bookKey, defaultMood } from "@/lib/share";
 
 export const metadata = { title: "Book" };
 
@@ -34,7 +34,6 @@ export default async function BookPage({
           publicKey: bookKey(item.id, user.uid),
           isPublic: profile.is_public,
           initialMood: defaultMood(item.status, item.rating),
-          initialTheme: defaultTheme(item.book.title),
         }}
       />
     </>

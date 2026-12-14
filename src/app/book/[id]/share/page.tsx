@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getItem } from "@/lib/data";
-import { bookKey, defaultMood, defaultTheme } from "@/lib/share";
+import { bookKey, defaultMood } from "@/lib/share";
 import ShareStudio from "./ShareStudio";
 
 export const metadata = { title: "Share a book" };
@@ -31,7 +31,6 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
             publicKey={bookKey(item.id, user.uid)}
             isPublic={profile.is_public}
             initialMood={defaultMood(item.status, item.rating)}
-            initialTheme={defaultTheme(item.book.title)}
           />
         </div>
       </main>
