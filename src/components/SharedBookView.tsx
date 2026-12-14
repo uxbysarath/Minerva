@@ -3,6 +3,7 @@ import AddToList from "@/components/AddToList";
 import Avatar from "@/components/Avatar";
 import BookLinks from "@/components/BookLinks";
 import Cover from "@/components/Cover";
+import CoverHalo from "@/components/CoverHalo";
 import Stars from "@/components/Stars";
 import { ProfileFollow } from "@/components/FollowButton";
 import { hires } from "@/lib/coverUrl";
@@ -31,15 +32,11 @@ export default function SharedBookView({
   return (
     <>
       <main className="pb-28">
-        <section className="relative overflow-hidden">
-          {wash && (
-            <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_50%,transparent_100%)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={wash} alt="" referrerPolicy="no-referrer" className="h-full w-full scale-125 object-cover opacity-40 blur-3xl" />
-            </div>
-          )}
-          <div className="relative mx-auto grid max-w-5xl items-center gap-10 px-5 pb-16 pt-10 sm:grid-cols-[minmax(0,19rem)_1fr] sm:gap-14 sm:pb-24 sm:pt-16">
-            <Cover url={item.book.cover_url} isbn={item.book.isbn} title={item.book.title} natural priority className="book-open mx-auto w-52 sm:w-full" />
+        <div className="mx-auto max-w-6xl px-5">
+          <section className="grid items-center gap-10 pb-14 pt-8 sm:grid-cols-[minmax(0,17rem)_1fr] sm:gap-14 sm:pb-16 sm:pt-12">
+            <CoverHalo url={wash} className="mx-auto w-52 sm:w-full">
+              <Cover url={item.book.cover_url} isbn={item.book.isbn} title={item.book.title} natural priority className="book-open" />
+            </CoverHalo>
             <div className="min-w-0 text-center sm:text-left">
               <p className="inline-flex rounded-full bg-accent px-4 py-2 text-[13px] font-bold uppercase tracking-[0.14em] text-ink">
                 {MOODS[mood].chip}
@@ -64,11 +61,13 @@ export default function SharedBookView({
                 <ProfileFollow username={profile.username} />
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <div className="mx-auto max-w-3xl px-5 pt-2">
-          <BookLinks book={item.book} />
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="max-w-3xl">
+            <BookLinks book={item.book} />
+          </div>
           {!signedIn && (
           <aside className="mt-16 overflow-hidden rounded-[2rem] bg-ink px-6 py-12 text-center text-white">
             <p className="t-display text-3xl sm:text-4xl">Keep a shelf of your own.</p>

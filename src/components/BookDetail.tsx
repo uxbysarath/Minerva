@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BookLinks from "@/components/BookLinks";
 import Cover from "@/components/Cover";
+import CoverHalo from "@/components/CoverHalo";
 import Stars from "@/components/Stars";
 import StarInput from "@/components/StarInput";
 import StatusIcon from "@/components/StatusIcon";
@@ -18,42 +19,35 @@ export default function BookDetail({ item, saved, share }: { item: ShelfItem; sa
   const meta = [b.published_year, b.page_count ? `${b.page_count} pages` : null].filter(Boolean).join(" · ");
 
   return (
-    <main className="pb-28">
-      <section className="relative overflow-hidden">
-        {wash && (
-          <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_50%,transparent_100%)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={wash} alt="" referrerPolicy="no-referrer" className="h-full w-full scale-125 object-cover opacity-40 blur-3xl" />
-          </div>
-        )}
-        <div className="relative mx-auto max-w-5xl px-5 pb-12 pt-4 sm:pb-16">
-          <Link href={`/?shelf=${item.status}`} className="btn-quiet -ml-3 bg-white/60 backdrop-blur">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="m15 5-7 7 7 7" />
-            </svg>
-            Shelves
-          </Link>
-          <div className="mt-6 grid items-center gap-8 sm:grid-cols-[minmax(0,16rem)_1fr] sm:gap-12">
-            <Cover url={b.cover_url} isbn={b.isbn} title={b.title} natural priority className="book-open mx-auto w-44 sm:w-full" />
-            <div className="min-w-0 text-center sm:text-left">
-              <h1 className="t-display break-words text-[2.2rem] sm:text-5xl">{b.title}</h1>
-              <p className="mt-3 text-xl text-ink/70">{b.authors.join(", ")}</p>
-              {meta && <p className="mt-1 text-base text-muted">{meta}</p>}
-              {item.rating ? (
-                <div className="mt-4 flex justify-center sm:justify-start">
-                  <Stars value={item.rating} size={24} />
-                </div>
-              ) : null}
-              <div className="flex flex-wrap items-center justify-center gap-x-3 sm:justify-start">
-                <ShareSheet {...share} />
-                <CoverPicker id={item.id} title={b.title} current={b.cover_url} />
-              </div>
+    <main className="mx-auto max-w-6xl px-5 pb-28">
+      <Link href={`/?shelf=${item.status}`} className="btn-quiet -ml-3 mt-2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m15 5-7 7 7 7" />
+        </svg>
+        Shelves
+      </Link>
+      <section className="mt-6 grid items-center gap-8 pb-12 sm:grid-cols-[minmax(0,16rem)_1fr] sm:gap-12 sm:pb-14">
+        <CoverHalo url={wash} className="mx-auto w-44 sm:w-full">
+          <Cover url={b.cover_url} isbn={b.isbn} title={b.title} natural priority className="book-open" />
+        </CoverHalo>
+        <div className="min-w-0 text-center sm:text-left">
+          <h1 className="t-display break-words text-[2.2rem] sm:text-5xl">{b.title}</h1>
+          <p className="mt-3 text-xl text-ink/70">{b.authors.join(", ")}</p>
+          {meta && <p className="mt-1 text-base text-muted">{meta}</p>}
+          {item.rating ? (
+            <div className="mt-4 flex justify-center sm:justify-start">
+              <Stars value={item.rating} size={24} />
             </div>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-center gap-x-3 sm:justify-start">
+            <ShareSheet {...share} />
+            <CoverPicker id={item.id} title={b.title} current={b.cover_url} />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-3xl space-y-14 px-5">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-14">
+      <div className="min-w-0 space-y-10">
         <div role="group" aria-label="Move to shelf" className="grid grid-cols-3 gap-2.5">
           {STATUSES.map((s) => {
             const active = s === item.status;
@@ -119,11 +113,13 @@ export default function BookDetail({ item, saved, share }: { item: ShelfItem; sa
           </div>
         </form>
 
-        <BookLinks book={b} />
-
         <form action={removeItem.bind(null, item.id)} className="border-t border-line pt-6">
           <button className="min-h-11 text-base text-muted underline underline-offset-4 hover:text-red-700">Remove from all shelves</button>
         </form>
+      </div>
+      <div className="min-w-0 lg:sticky lg:top-24">
+        <BookLinks book={b} narrow />
+      </div>
       </div>
     </main>
   );

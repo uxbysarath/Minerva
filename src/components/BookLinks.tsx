@@ -26,7 +26,7 @@ function GroupIcon({ id }: { id: string }) {
 }
 
 /** "Find this book": each outbound link is a card with the shop's own logo. */
-export default function BookLinks({ book, dark = false }: { book: BookData; dark?: boolean }) {
+export default function BookLinks({ book, dark = false, narrow = false }: { book: BookData; dark?: boolean; narrow?: boolean }) {
   const groups = bookLinkGroups(book);
   const muted = dark ? "text-white/70" : "text-muted";
   return (
@@ -41,7 +41,7 @@ export default function BookLinks({ book, dark = false }: { book: BookData; dark
               <GroupIcon id={g.id} />
               {g.label}
             </p>
-            <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3">
+            <ul className={`mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 ${narrow ? "lg:grid-cols-1" : ""}`}>
               {g.links.map((l) => (
                 <li key={l.name}>
                   <a

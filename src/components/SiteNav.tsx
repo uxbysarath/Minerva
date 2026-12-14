@@ -32,8 +32,9 @@ export default function SiteNav({ initialUsername }: { initialUsername: string |
 
   return (
     <>
-      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-5">
-        <div className="pointer-events-auto mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 rounded-full border border-line bg-white/80 pl-5 pr-2 shadow-[0_12px_32px_-16px_rgba(31,42,68,0.35)] backdrop-blur-xl">
+      <header className="pointer-events-none sticky top-0 z-40">
+        <div className="mx-auto max-w-6xl px-5 pt-3">
+        <div className="pointer-events-auto flex h-14 w-full items-center justify-between gap-4 rounded-full border border-line bg-white/80 pl-5 pr-2 shadow-[0_12px_32px_-16px_rgba(31,42,68,0.35)] backdrop-blur-xl">
           <Link href="/" aria-label="Minerva home" className="shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-horizontal.svg" alt="Minerva" width={168} height={45} className="h-8 w-auto" />
@@ -45,6 +46,7 @@ export default function SiteNav({ initialUsername }: { initialUsername: string |
               {out}
             </Link>
           )}
+        </div>
         </div>
       </header>
       {username && <MobileTabs username={username} />}
