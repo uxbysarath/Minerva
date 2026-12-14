@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { getViewer, requireProfile } from "@/lib/auth";
 import { db } from "@/lib/firebase/admin";
 import { getItem, listItems } from "@/lib/data";
-import { bestCover } from "@/lib/bestCover";
+import { bestCover, probe } from "@/lib/bestCover";
+import { allowedCoverUrl, coverChoices, type CoverChoice } from "@/lib/coverOptions";
 import { SESSION_COOKIE } from "@/lib/session";
 import {
   USERNAME_RE,
@@ -262,8 +263,8 @@ export async function importBatch(rows: ImportRow[]): Promise<ImportResult> {
 /** Re-pick the sharpest cover for books already on the shelves, a small batch at a time. */
 export async function sharpenCovers() {
   const { user } = await requireProfile();
-  const items = (await listItems(user.uid)) as (Awaited<ReturnType<typeof listItems>>[number] & { cover_v?: number })[];
-  const todo = items.filter((i) => i.cover_v !== 2);
+  const items = (await listItems(user.uid)) as (Awaited<ReturnType<typeof listItems>>[number] & { cover_v?: number; cover_pinned?: boolean })[];
+  const todo = items.filter((i) => i.cover_v !== 2 && !i.cover_pinned);
   const batch = todo.slice(0, 12);
   await Promise.all(
     batch.map(async (i) => {
@@ -274,4 +275,27 @@ export async function sharpenCovers() {
   );
   revalidatePath("/");
   return { remaining: Math.max(0, todo.length - batch.length), total: items.length };
+}
+
+
+/** Other covers for the same book (other editions of the same work), largest first. */
+export async function getCoverChoices(id: string): Promise<CoverChoice[]> {
+  const { user } = await requireProfile();
+  const item = await getItem(user.uid, id);
+  if (!item) return [];
+  return coverChoices(item.book).catch(() => []);
+}
+
+/** Use a chosen cover for this book. The address is checked and re-measured before it is saved. */
+export async function setCover(id: string, url: string) {
+  const { user } = await requireProfile();
+  const item = await getItem(user.uid, id);
+  if (!item || typeof url !== "string" || !allowedCoverUrl(url)) return { ok: false as const };
+  const p = await probe(url);
+  if (!p || p.w / p.h < 0.45 || p.w / p.h > 0.85) return { ok: false as const };
+  await db().doc(`shelfItems/${id}`).update({ "book.cover_url": url, cover_pinned: true });
+  revalidatePath("/");
+  revalidatePath(`/book/${id}`);
+  revalidatePath(`/u/${(await requireProfile()).profile.username}`);
+  return { ok: true as const };
 }

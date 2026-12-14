@@ -5,6 +5,7 @@ import Stars from "@/components/Stars";
 import StarInput from "@/components/StarInput";
 import StatusIcon from "@/components/StatusIcon";
 import ShareSheet from "@/components/ShareSheet";
+import CoverPicker from "@/components/CoverPicker";
 import type { StudioProps } from "@/app/book/[id]/share/ShareStudio";
 import { moveShelf, removeItem, saveItem } from "@/app/actions";
 import { hires } from "@/lib/coverUrl";
@@ -43,7 +44,10 @@ export default function BookDetail({ item, saved, share }: { item: ShelfItem; sa
                   <Stars value={item.rating} size={24} />
                 </div>
               ) : null}
-              <ShareSheet {...share} />
+              <div className="flex flex-wrap items-center justify-center gap-x-3 sm:justify-start">
+                <ShareSheet {...share} />
+                <CoverPicker id={item.id} title={b.title} current={b.cover_url} />
+              </div>
             </div>
           </div>
         </div>

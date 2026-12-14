@@ -3,7 +3,7 @@ import type { BookData } from "@/lib/types";
 
 const UA = { "User-Agent": "Minerva/1.0 (book tracker)" };
 
-type Probe = { url: string; w: number; h: number; bytes: number };
+export type Probe = { url: string; w: number; h: number; bytes: number };
 
 /** Width and height of a JPEG or PNG from its header, no dependencies. */
 function dims(b: Buffer): { w: number; h: number } | null {
@@ -23,7 +23,7 @@ function dims(b: Buffer): { w: number; h: number } | null {
   return null;
 }
 
-async function probe(url: string): Promise<Probe | null> {
+export async function probe(url: string): Promise<Probe | null> {
   try {
     const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(6000), redirect: "follow" });
     if (!res.ok || !/image\/(jpeg|png)/.test(res.headers.get("content-type") ?? "")) return null;
