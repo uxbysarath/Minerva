@@ -7,6 +7,7 @@ import { getViewer, requireProfile } from "@/lib/auth";
 import { db } from "@/lib/firebase/admin";
 import { getItem, listItems } from "@/lib/data";
 import { bestCover, probe } from "@/lib/bestCover";
+import { addSharedBook as copySharedBook, insertBook, itemId } from "@/lib/shelfWrite";
 import { allowedCoverUrl, coverChoices, type CoverChoice } from "@/lib/coverOptions";
 import { SESSION_COOKIE } from "@/lib/session";
 import {
@@ -23,9 +24,6 @@ const isStatus = (s: unknown): s is Status =>
   s === "want" || s === "reading" || s === "read";
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
-/** Stable per-user document id, so adding the same book twice is a no-op. */
-const itemId = (uid: string, b: Pick<BookData, "source" | "source_id">) =>
-  `${uid}_${b.source}_${b.source_id}`.replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 300);
 
 /* ───────────── auth & profile ───────────── */
 
@@ -119,24 +117,9 @@ export async function addBook(book: BookData, status: Status = "want") {
     page_count: book.page_count ?? null,
     published_year: book.published_year ?? null,
   };
-  const id = itemId(user.uid, snapshot);
-  try {
-    // create() fails if the book is already on the shelf, which is fine.
-    await db()
-      .doc(`shelfItems/${id}`)
-      .create({
-        user_id: user.uid,
-        book: snapshot,
-        status,
-        rating: null,
-        note: null,
-        started_at: status === "reading" ? today() : null,
-        finished_at: status === "read" ? today() : null,
-        created_at: new Date().toISOString(),
-      });
-  } catch (e) {
-    if ((e as { code?: number }).code !== 6) return { ok: false as const, error: "Could not save book" };
-  }
+  const r = await insertBook(user.uid, snapshot, status);
+  if (!r.ok) return { ok: false as const, error: "Could not save book" };
+  const id = r.id;
   revalidatePath("/");
   return { ok: true as const, id };
 }
@@ -298,4 +281,13 @@ export async function setCover(id: string, url: string) {
   revalidatePath(`/book/${id}`);
   revalidatePath(`/u/${(await requireProfile()).profile.username}`);
   return { ok: true as const };
+}
+
+
+/** "Add to my list" on a friend's shared book, for someone who is already signed in. */
+export async function addSharedBook(username: string, key: string) {
+  const { user } = await requireProfile();
+  await copySharedBook(user.uid, username, key);
+  revalidatePath("/");
+  redirect("/?shelf=want");
 }

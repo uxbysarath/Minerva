@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getViewer } from "@/lib/auth";
 import SharedBookView from "@/components/SharedBookView";
 import { getPublicItem } from "@/lib/profile";
 import { MOODS, defaultMood, isMood } from "@/lib/share";
@@ -32,5 +33,15 @@ export default async function SharedBookPage({ params, searchParams }: Props) {
   const data = await getPublicItem(username, key);
   if (!data) notFound();
   const mood = isMood(m) ? m : defaultMood(data.item.status, data.item.rating);
-  return <SharedBookView item={data.item} profile={data.profile} mood={mood} />;
+  const viewer = await getViewer();
+  return (
+    <SharedBookView
+      item={data.item}
+      profile={data.profile}
+      mood={mood}
+      bookKey={key}
+      signedIn={Boolean(viewer?.profile)}
+      isOwner={viewer?.profile?.username === data.profile.username}
+    />
+  );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AddToList from "@/components/AddToList";
 import Avatar from "@/components/Avatar";
 import BookLinks from "@/components/BookLinks";
 import Cover from "@/components/Cover";
@@ -13,10 +14,16 @@ export default function SharedBookView({
   item,
   profile,
   mood,
+  bookKey,
+  signedIn,
+  isOwner,
 }: {
   item: ShelfItem;
   profile: { username: string; display_name: string | null };
   mood: MoodId;
+  bookKey: string;
+  signedIn: boolean;
+  isOwner: boolean;
 }) {
   const who = profile.display_name || `@${profile.username}`;
   const wash = item.book.cover_url ? hires(item.book.cover_url) : null;
@@ -44,7 +51,12 @@ export default function SharedBookView({
                   <Stars value={item.rating} size={30} />
                 </div>
               ) : null}
-              <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+              {!isOwner && (
+                <div className="mt-7 flex justify-center sm:justify-start">
+                  <AddToList username={profile.username} bookKey={bookKey} signedIn={signedIn} />
+                </div>
+              )}
+              <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link href={`/u/${profile.username}`} className="inline-flex min-h-12 items-center gap-3 rounded-full bg-white/80 py-1.5 pl-1.5 pr-5 text-base font-semibold shadow-[0_0_0_1px_rgba(31,42,68,0.1)] backdrop-blur transition hover:bg-white">
                   <Avatar name={who} size={36} />
                   <span className="truncate">Shared by {who}</span>
@@ -57,6 +69,7 @@ export default function SharedBookView({
 
         <div className="mx-auto max-w-3xl px-5 pt-2">
           <BookLinks book={item.book} />
+          {!signedIn && (
           <aside className="mt-16 overflow-hidden rounded-[2rem] bg-ink px-6 py-12 text-center text-white">
             <p className="t-display text-3xl sm:text-4xl">Keep a shelf of your own.</p>
             <p className="mx-auto mt-3 max-w-md text-balance text-lg text-white/75">Save books, rate them, share them. Free and open source.</p>
@@ -64,6 +77,7 @@ export default function SharedBookView({
               Start your shelf
             </Link>
           </aside>
+          )}
         </div>
       </main>
     </>

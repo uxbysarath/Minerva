@@ -1,9 +1,12 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getViewer, requireProfile } from "@/lib/auth";
 import { isConfigured } from "@/lib/firebase/admin";
 import { listItems } from "@/lib/data";
 import Landing from "@/components/Landing";
 import Shelves from "./Shelves";
+import { PENDING_ADD_COOKIE } from "@/lib/shelfWrite";
 import { STATUSES, type ShelfItem, type Status } from "@/lib/types";
 
 export default async function Home({
@@ -16,6 +19,7 @@ export default async function Home({
   const viewer = await getViewer();
   if (!viewer) return <Landing />;
   const { user } = await requireProfile();
+  if ((await cookies()).has(PENDING_ADD_COOKIE)) redirect("/api/claim"); // a book picked before signing in
   const sp = await searchParams;
 
   const items: ShelfItem[] = await listItems(user.uid);
