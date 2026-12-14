@@ -10,6 +10,7 @@ function spineColor(title: string) {
   return SPINES[h % SPINES.length];
 }
 
+const MIN_WIDTH = 200; // px: below this, show the generated cover instead
 const BOX = 2 / 3; // the slot every shelf cover sits in; books stand on its bottom edge
 
 /**
@@ -53,8 +54,12 @@ export default function Cover({
   const [ratio, setRatio] = useState<number | null>(null);
   const [upgrade, setUpgrade] = useState<string | null>(null);
   const [near, setNear] = useState(priority);
+  const [nw, setNw] = useState<number | null>(null); // natural width of what is showing
+  const [settled, setSettled] = useState(false); // the search for a sharper copy has finished
   const src = upgrade ?? candidates[idx] ?? null;
-  const showImage = Boolean(src) && idx < candidates.length;
+  // Once no sharper copy exists, a cover narrower than this looks worse than a clean title cover.
+  const tooSoft = !small && settled && nw !== null && nw < MIN_WIDTH;
+  const showImage = Boolean(src) && idx < candidates.length && !tooSoft;
   const ref = useRef<HTMLImageElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const next = () => {
@@ -67,7 +72,10 @@ export default function Cover({
     const { naturalWidth: w, naturalHeight: h } = el;
     // Tiny or absurdly-shaped images are broken covers: try the next source, then the spine.
     if (!w || !h || w < 60 || h < 80 || w / h > 1.7 || w / h < 0.3) next();
-    else setRatio(w / h);
+    else {
+      setRatio(w / h);
+      setNw(w);
+    }
   }
   // A cached image can finish loading before React attaches onLoad; read it directly.
   useEffect(() => {
@@ -95,7 +103,14 @@ export default function Cover({
   useEffect(() => {
     if (small || !near || !url || upgrade || ratio === null) return;
     let live = true;
-    resolveCover(url, isbn, width).then((u) => live && u && setUpgrade(u));
+    resolveCover(url, isbn, width).then((u) => {
+      if (!live) return;
+      if (u) {
+        setNw(null);
+        setUpgrade(u);
+      }
+      setSettled(true);
+    });
     return () => {
       live = false;
     };

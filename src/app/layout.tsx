@@ -54,6 +54,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh">
         <SiteNav initialUsername={viewer?.profile?.username ?? null} />
         {children}
+        <footer className="mx-auto max-w-6xl px-5 pb-28 pt-4 text-sm text-muted sm:pb-10">
+          <a href="/copyright" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+            Copyright and takedown
+          </a>
+        </footer>
       </body>
     </html>
   );
